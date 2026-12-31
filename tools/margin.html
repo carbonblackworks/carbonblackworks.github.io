@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margin and feedstock calculator | CBworks</title>
+<meta name="claude:search" content="A margin calculator for carbon black plants: sliders for feedstock price, yield, conversion cost and selling price give cost and margin per tonne and the effect of yield and oil price. Dark graphite page with orange results.">
+<meta name="description" content="Cost and margin per tonne of carbon black, and how much yield and feedstock price move them.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="13" r="7" fill="#fff" fill-opacity=".9"/><circle cx="17" cy="13" r="7" fill="none" stroke="#ff7a2f" stroke-width="2"/></svg>CBworks</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav class="nav" id="nav" aria-label="Main"><a href="../index.html#tools">Tools</a><a href="../plants.html">Plants map</a><a href="../pidgraph.html">P&amp;ID Graph</a><a href="../productiongpt.html">ProductionGPT</a><a href="../about.html">About</a></nav>
+  <a class="btn btn-primary" href="health-check.html">Check your plant</a>
+</div></header>
+
+<main id="main" class="wrap">
+  <p class="crumb"><a href="../index.html#tools">Tools</a> / Calculate</p>
+  <h1 class="tool-h">Margin and feedstock calculator</h1>
+  <p class="lead">See what one tonne of carbon black costs you, and how much a yield gain or a feedstock price swing changes your margin. Filled with example values: replace them with your plant's.</p>
+
+  <div class="tool-grid">
+    <form class="panel" aria-label="Inputs" onsubmit="return false">
+      <div class="field"><div class="row"><label for="feed-n">Feedstock price</label><span class="num"><input id="feed-n" type="number" inputmode="decimal" value="550" min="100" max="1500" step="10"><span>$/t</span></span></div>
+        <input id="feed" type="range" min="100" max="1500" step="10" value="550" aria-hidden="true" tabindex="-1"><p class="help">Delivered price of carbon black oil</p></div>
+      <div class="field"><div class="row"><label for="yld-n">Yield</label><span class="num"><input id="yld-n" type="number" inputmode="decimal" value="55" min="30" max="75" step="0.5"><span>%</span></span></div>
+        <input id="yld" type="range" min="30" max="75" step="0.5" value="55" aria-hidden="true" tabindex="-1"><p class="help">Tonnes of carbon black per 100 t of feedstock</p></div>
+      <div class="field"><div class="row"><label for="conv-n">Conversion cost</label><span class="num"><input id="conv-n" type="number" inputmode="decimal" value="300" min="0" max="1000" step="10"><span>$/t</span></span></div>
+        <input id="conv" type="range" min="0" max="1000" step="10" value="300" aria-hidden="true" tabindex="-1"><p class="help">Everything except feedstock: fuel, power, labour, maintenance, packing</p></div>
+      <div class="field"><div class="row"><label for="sell-n">Selling price</label><span class="num"><input id="sell-n" type="number" inputmode="decimal" value="1400" min="400" max="4000" step="10"><span>$/t</span></span></div>
+        <input id="sell" type="range" min="400" max="4000" step="10" value="1400" aria-hidden="true" tabindex="-1"><p class="help">Average realised price for your grade mix</p></div>
+      <div class="field"><div class="row"><label for="vol-n">Annual output</label><span class="num"><input id="vol-n" type="number" inputmode="decimal" value="60000" min="1000" max="300000" step="1000"><span>t/yr</span></span></div>
+        <input id="vol" type="range" min="1000" max="300000" step="1000" value="60000" aria-hidden="true" tabindex="-1"><p class="help">Used for the yearly figures</p></div>
+    </form>
+
+    <section class="results" aria-label="Results" aria-live="polite">
+      <div class="kpis">
+        <div class="kpi"><p>Cost per tonne</p><strong id="o-cost">–</strong></div>
+        <div class="kpi"><p>Feedstock share of cost</p><strong id="o-share">–</strong></div>
+        <div class="kpi hot"><p>Margin per tonne</p><strong id="o-margin">–</strong></div>
+      </div>
+      <div class="note">
+        <h2>What moves your margin</h2>
+        <ul>
+          <li>One more point of yield adds <b id="o-yg">–</b> per tonne, or <b id="o-yga">–</b> a year.</li>
+          <li>A $50/t rise in feedstock price takes away <b id="o-oh">–</b> per tonne, or <b id="o-oha">–</b> a year.</li>
+          <li>Break-even feedstock price at this yield: <b id="o-be">–</b>.</li>
+          <li>Yearly margin at these values: <b id="o-ann">–</b>.</li>
+        </ul>
+      </div>
+      <details class="how"><summary>How this is calculated</summary><div>
+        <p>Feedstock per tonne of product = 100 ÷ yield (%)</p>
+        <p>Cost per tonne = feedstock price × feedstock per tonne + conversion cost</p>
+        <p>Margin per tonne = selling price − cost per tonne</p>
+        <p>Yield gain per tonne = feedstock price × (100 ÷ yield − 100 ÷ (yield + 1))</p>
+        <p>Credits for exported steam or power from tail gas are not included. If you sell energy, take that credit off your conversion cost.</p>
+      </div></details>
+      <div><p class="small-h">Related tools</p><div class="related"><a href="co2.html">CO₂ footprint</a><a href="grade-change.html">Grade change cost</a><a href="../productiongpt.html#calc">Shift toolkit: yield</a></div></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap"><span>CBworks, practical tools for carbon black production</span><nav aria-label="Footer"><a href="../index.html#tools">Tools</a><a href="../about.html">About</a><a href="mailto:zaiffaiz044@gmail.com">Contact</a></nav></div></footer>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+  var g={},run=function(){
+    var f=g.feed(),y=Math.max(1,g.yld()),c=g.conv(),s=g.sell(),v=g.vol();
+    var per=100/y,fc=f*per,cost=fc+c,m=s-cost,gain=f*(100/y-100/(y+1)),hit=50*per,be=(s-c)/per;
+    var $=function(id,t){document.getElementById(id).textContent=t};
+    $('o-cost',CB.usd(cost));$('o-share',Math.round(fc/cost*100)+'%');$('o-margin',CB.usd(m));
+    $('o-yg',CB.usd(gain));$('o-yga',CB.usd(gain*v));$('o-oh',CB.usd(hit));$('o-oha',CB.usd(hit*v));
+    $('o-be',CB.usd(be)+'/t');$('o-ann',CB.usd(m*v));
+  };
+  ['feed','yld','conv','sell','vol'].forEach(function(k){g[k]=CB.bind(k,function(){if(g.vol)run()})});run();
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

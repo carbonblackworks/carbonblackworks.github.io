@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade change cost calculator | CBworks</title>
+<meta name="claude:search" content="A grade change cost calculator for carbon black plants: changeovers, transition time and output give off-spec tonnes and yearly cost, and the value of faster changeovers. Dark graphite page.">
+<meta name="description" content="How much off-spec product grade changes cost a carbon black plant each year.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="13" r="7" fill="#fff" fill-opacity=".9"/><circle cx="17" cy="13" r="7" fill="none" stroke="#ff7a2f" stroke-width="2"/></svg>CBworks</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav class="nav" id="nav" aria-label="Main"><a href="../index.html#tools">Tools</a><a href="../plants.html">Plants map</a><a href="../pidgraph.html">P&amp;ID Graph</a><a href="../productiongpt.html">ProductionGPT</a><a href="../about.html">About</a></nav>
+  <a class="btn btn-primary" href="health-check.html">Check your plant</a>
+</div></header>
+
+<main id="main" class="wrap">
+  <p class="crumb"><a href="../index.html#tools">Tools</a> / Calculate</p>
+  <h1 class="tool-h">Grade change cost calculator</h1>
+  <p class="lead">Every grade change makes some product that misses spec. See how many tonnes and how much money that costs each year, and what a faster changeover is worth. Filled with example values: replace them with your plant's.</p>
+  <div class="tool-grid">
+    <form class="panel" aria-label="Inputs" onsubmit="return false">
+      <div class="field"><div class="row"><label for="n-n">Grade changes per month</label><span class="num"><input id="n-n" type="number" inputmode="decimal" value="8" min="0" max="60" step="1"><span>per month</span></span></div>
+        <input id="n" type="range" min="0" max="60" step="1" value="8" aria-hidden="true" tabindex="-1"><p class="help">Count every switch from one grade to another</p></div>
+      <div class="field"><div class="row"><label for="h-n">Time to get back in spec</label><span class="num"><input id="h-n" type="number" inputmode="decimal" value="4" min="0.5" max="24" step="0.5"><span>hours</span></span></div>
+        <input id="h" type="range" min="0.5" max="24" step="0.5" value="4" aria-hidden="true" tabindex="-1"><p class="help">From the change until lab results are in spec</p></div>
+      <div class="field"><div class="row"><label for="r-n">Line output</label><span class="num"><input id="r-n" type="number" inputmode="decimal" value="2.5" min="0.2" max="15" step="0.1"><span>t/h</span></span></div>
+        <input id="r" type="range" min="0.2" max="15" step="0.1" value="2.5" aria-hidden="true" tabindex="-1"><p class="help">Production rate during the transition</p></div>
+      <div class="field"><div class="row"><label for="f-n">Product off-spec during transition</label><span class="num"><input id="f-n" type="number" inputmode="decimal" value="60" min="0" max="100" step="5"><span>%</span></span></div>
+        <input id="f" type="range" min="0" max="100" step="5" value="60" aria-hidden="true" tabindex="-1"><p class="help">Share of what is made in that time that fails spec</p></div>
+      <div class="field"><div class="row"><label for="d-n">Loss per off-spec tonne</label><span class="num"><input id="d-n" type="number" inputmode="decimal" value="300" min="0" max="1500" step="10"><span>$/t</span></span></div>
+        <input id="d" type="range" min="0" max="1500" step="10" value="300" aria-hidden="true" tabindex="-1"><p class="help">Price discount, regrind or blending cost</p></div>
+      <div class="field"><div class="row"><label for="tg-n">Target transition time</label><span class="num"><input id="tg-n" type="number" inputmode="decimal" value="2.5" min="0.5" max="24" step="0.5"><span>hours</span></span></div>
+        <input id="tg" type="range" min="0.5" max="24" step="0.5" value="2.5" aria-hidden="true" tabindex="-1"><p class="help">What you think a well-run change could take</p></div>
+    </form>
+    <section class="results" aria-label="Results" aria-live="polite">
+      <div class="kpis">
+        <div class="kpi"><p>Off-spec per month</p><strong id="o-t">–</strong></div>
+        <div class="kpi"><p>Cost per grade change</p><strong id="o-pc">–</strong></div>
+        <div class="kpi hot"><p>Cost per year</p><strong id="o-yr">–</strong></div>
+      </div>
+      <div class="note"><h2>What a faster changeover is worth</h2><ul>
+        <li>Reaching the target time saves <b id="o-sv">–</b> a year and <b id="o-svt">–</b> of off-spec.</li>
+        <li>Each hour cut from every transition is worth <b id="o-hr">–</b> a year.</li>
+        <li>Off-spec from grade changes is <b id="o-sh">–</b> of output, if the line runs all month.</li>
+      </ul></div>
+      <div class="note"><h2>Ways plants shorten transitions</h2><ul>
+        <li>Written recipes with the new setpoints for each grade pair, so the change is made in one step.</li>
+        <li>Grouping similar grades in the production plan, so fewer big jumps are needed.</li>
+        <li>Faster lab checks during the change, so you know sooner when you are back in spec.</li>
+        <li>Diverting the transition product to a separate silo instead of mixing it with good product.</li>
+      </ul></div>
+      <details class="how"><summary>How this is calculated</summary><div>
+        <p>Off-spec tonnes per month = changes × hours × output × off-spec share</p>
+        <p>Cost per year = off-spec tonnes per month × loss per tonne × 12</p>
+        <p>Saving at target = the same sum with the target time, subtracted from today's cost</p>
+      </div></details>
+      <div><p class="small-h">Related tools</p><div class="related"><a href="margin.html">Margin and feedstock</a><a href="health-check.html">Plant health check</a><a href="../productiongpt.html#trouble">Troubleshooting guide</a></div></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap"><span>CBworks, practical tools for carbon black production</span><nav aria-label="Footer"><a href="../index.html#tools">Tools</a><a href="../about.html">About</a><a href="mailto:zaiffaiz044@gmail.com">Contact</a></nav></div></footer>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+  var g={},ids=['n','h','r','f','d','tg'];
+  function run(){
+    var n=g.n(),h=g.h(),r=g.r(),f=g.f()/100,d=g.d(),tg=g.tg();
+    var t=n*h*r*f,yr=t*d*12,pc=h*r*f*d,tt=Math.min(tg,h),t2=n*tt*r*f,sv=(t-t2)*d*12,hr=n*r*f*d*12,sh=t/(r*24*30)*100;
+    var $=function(id,x){document.getElementById(id).textContent=x};
+    $('o-t',CB.fmt(t,1)+' t');$('o-pc',CB.usd(pc));$('o-yr',CB.usd(yr));
+    $('o-sv',CB.usd(sv));$('o-svt',CB.fmt((t-t2)*12,0)+' t');$('o-hr',CB.usd(hr));$('o-sh',CB.fmt(sh,1)+'%');
+  }
+  ids.forEach(function(k){g[k]=CB.bind(k,function(){if(g.tg)run()})});run();
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

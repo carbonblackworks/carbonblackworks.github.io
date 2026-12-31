@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CO₂ footprint estimator | CBworks</title>
+<meta name="claude:search" content="A CO2 footprint estimator for carbon black: enter yield, carbon contents, tail gas use, gas and electricity to get tonnes of CO2 per tonne with a breakdown bar chart. Dark graphite page.">
+<meta name="description" content="A first estimate of CO₂ per tonne of carbon black from a carbon balance and bought energy.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="13" r="7" fill="#fff" fill-opacity=".9"/><circle cx="17" cy="13" r="7" fill="none" stroke="#ff7a2f" stroke-width="2"/></svg>CBworks</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav class="nav" id="nav" aria-label="Main"><a href="../index.html#tools">Tools</a><a href="../plants.html">Plants map</a><a href="../pidgraph.html">P&amp;ID Graph</a><a href="../productiongpt.html">ProductionGPT</a><a href="../about.html">About</a></nav>
+  <a class="btn btn-primary" href="health-check.html">Check your plant</a>
+</div></header>
+
+<main id="main" class="wrap">
+  <p class="crumb"><a href="../index.html#tools">Tools</a> / Calculate</p>
+  <h1 class="tool-h">CO₂ footprint estimator</h1>
+  <p class="lead">A first estimate of the CO₂ your plant emits for each tonne of carbon black, from a carbon balance and the energy you buy. Filled with example values: replace them with your plant's.</p>
+  <div class="tool-grid">
+    <form class="panel" aria-label="Inputs" onsubmit="return false">
+      <div class="field"><div class="row"><label for="yld-n">Yield</label><span class="num"><input id="yld-n" type="number" inputmode="decimal" value="55" min="30" max="75" step="0.5"><span>%</span></span></div>
+        <input id="yld" type="range" min="30" max="75" step="0.5" value="55" aria-hidden="true" tabindex="-1"><p class="help">Tonnes of carbon black per 100 t of feedstock</p></div>
+      <div class="field"><div class="row"><label for="cf-n">Carbon in feedstock</label><span class="num"><input id="cf-n" type="number" inputmode="decimal" value="90" min="80" max="95" step="0.5"><span>%</span></span></div>
+        <input id="cf" type="range" min="80" max="95" step="0.5" value="90" aria-hidden="true" tabindex="-1"><p class="help">From your feedstock analysis, by weight</p></div>
+      <div class="field"><div class="row"><label for="cp-n">Carbon in product</label><span class="num"><input id="cp-n" type="number" inputmode="decimal" value="97" min="90" max="99.5" step="0.5"><span>%</span></span></div>
+        <input id="cp" type="range" min="90" max="99.5" step="0.5" value="97" aria-hidden="true" tabindex="-1"><p class="help">Carbon content of the carbon black</p></div>
+      <div class="field"><div class="row"><label for="burn-n">Tail gas burned on site</label><span class="num"><input id="burn-n" type="number" inputmode="decimal" value="100" min="0" max="100" step="1"><span>%</span></span></div>
+        <input id="burn" type="range" min="0" max="100" step="1" value="100" aria-hidden="true" tabindex="-1"><p class="help">Share burned in boilers, dryers or flares. The rest leaves unburned</p></div>
+      <div class="field"><div class="row"><label for="gas-n">Natural gas used</label><span class="num"><input id="gas-n" type="number" inputmode="decimal" value="120" min="0" max="600" step="5"><span>Nm³/t</span></span></div>
+        <input id="gas" type="range" min="0" max="600" step="5" value="120" aria-hidden="true" tabindex="-1"><p class="help">Per tonne of product, reactor and dryer together</p></div>
+      <div class="field"><div class="row"><label for="el-n">Grid electricity bought</label><span class="num"><input id="el-n" type="number" inputmode="decimal" value="400" min="0" max="1500" step="10"><span>kWh/t</span></span></div>
+        <input id="el" type="range" min="0" max="1500" step="10" value="400" aria-hidden="true" tabindex="-1"><p class="help">Per tonne of product</p></div>
+      <div class="field"><div class="row"><label for="ef-n">Grid emission factor</label><span class="num"><input id="ef-n" type="number" inputmode="decimal" value="0.71" min="0" max="1.2" step="0.01"><span>kg/kWh</span></span></div>
+        <input id="ef" type="range" min="0" max="1.2" step="0.01" value="0.71" aria-hidden="true" tabindex="-1"><p class="help">From your national grid data</p></div>
+      <div class="field"><div class="row"><label for="ex-n">Electricity exported</label><span class="num"><input id="ex-n" type="number" inputmode="decimal" value="0" min="0" max="2000" step="10"><span>kWh/t</span></span></div>
+        <input id="ex" type="range" min="0" max="2000" step="10" value="0" aria-hidden="true" tabindex="-1"><p class="help">Power made from tail gas and sold to the grid</p></div>
+    </form>
+    <section class="results" aria-label="Results" aria-live="polite">
+      <div class="kpis">
+        <div class="kpi hot"><p>CO₂ per tonne</p><strong id="o-tot">–</strong></div>
+        <div class="kpi"><p>From feedstock carbon</p><strong id="o-sh">–</strong></div>
+        <div class="kpi"><p>Net of exported power</p><strong id="o-net">–</strong></div>
+      </div>
+      <div class="note"><h2>Where it comes from</h2><div class="bars" id="bars"></div></div>
+      <div class="note"><h2>What moves it</h2><ul>
+        <li>One more point of yield cuts <b id="o-y">–</b> of CO₂ per tonne.</li>
+        <li id="o-unb-li">Unburned tail gas carries <b id="o-unb">–</b> of carbon per tonne out of the plant as CO and other gases. That is an emission to report too, and energy you could use.</li>
+        <li id="o-warn" hidden><b>Check your inputs:</b> the product holds more carbon than the feedstock supplies at this yield.</li>
+      </ul></div>
+      <details class="how"><summary>How this is calculated</summary><div>
+        <p>Feedstock per tonne = 100 ÷ yield (%). Carbon not in the product = feedstock × carbon in feedstock − carbon in product.</p>
+        <p>Process CO₂ = carbon not in the product × share burned × 44 ÷ 12</p>
+        <p>Natural gas CO₂ = Nm³ per tonne × 1.93 kg CO₂ per Nm³</p>
+        <p>Electricity CO₂ = kWh bought × grid factor. Exported power is shown as a separate credit.</p>
+        <p>This is a gate-to-gate estimate of direct emissions and bought electricity. A product carbon footprint for customers also counts the upstream emissions of feedstock and fuels, and follows a standard such as ISO 14067. Use this to see your biggest levers, not as a certified figure.</p>
+      </div></details>
+      <div><p class="small-h">Related tools</p><div class="related"><a href="margin.html">Margin and feedstock</a><a href="health-check.html">Plant health check</a><a href="../productiongpt.html#calc">Shift toolkit: energy</a></div></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap"><span>CBworks, practical tools for carbon black production</span><nav aria-label="Footer"><a href="../index.html#tools">Tools</a><a href="../about.html">About</a><a href="mailto:zaiffaiz044@gmail.com">Contact</a></nav></div></footer>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+  var g={},ids=['yld','cf','cp','burn','gas','el','ef','ex'];
+  function run(){
+    var y=Math.max(1,g.yld()),cf=g.cf()/100,cp=g.cp()/100,b=g.burn()/100;
+    var feed=100/y,left=feed*cf-cp,warn=left<0;left=Math.max(0,left);
+    var proc=left*b*44/12,unb=left*(1-b),gas=g.gas()*1.93/1000,el=g.el()*g.ef()/1000,ex=g.ex()*g.ef()/1000;
+    var tot=proc+gas+el,net=tot-ex;
+    var yl=(100/y-100/(y+1))*cf*b*44/12;
+    var $=function(id,t){document.getElementById(id).textContent=t};
+    $('o-tot',CB.fmt(tot,2)+' t');$('o-sh',(tot?Math.round(proc/tot*100):0)+'%');$('o-net',CB.fmt(net,2)+' t');
+    $('o-y',CB.fmt(yl*1000,0)+' kg');$('o-unb',CB.fmt(unb*1000,0)+' kg');
+    document.getElementById('o-unb-li').hidden=unb<0.0005;document.getElementById('o-warn').hidden=!warn;
+    var rows=[['Feedstock carbon burned',proc,1],['Natural gas',gas,0],['Grid electricity',el,0],['Export credit',-ex,0]],mx=Math.max(tot,ex,0.01);
+    document.getElementById('bars').innerHTML=rows.filter(function(r){return r[1]!==0||r[0]!=='Export credit'}).map(function(r){
+      return '<div class="bar"><div class="bl"><span>'+r[0]+'</span><span>'+CB.fmt(r[1],2)+' t</span></div><div class="bt"><div class="bf'+(r[2]?' f':'')+'" style="width:'+(Math.abs(r[1])/mx*100).toFixed(1)+'%"></div></div></div>'}).join('');
+  }
+  ids.forEach(function(k){g[k]=CB.bind(k,function(){if(g.ex)run()})});run();
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

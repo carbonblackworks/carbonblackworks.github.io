@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant health check | CBworks</title>
+<meta name="claude:search" content="A plant health check: twenty yes, partly or no questions on yield, energy, reliability, quality and safety, scored by area with next steps. Dark graphite questionnaire with orange choices.">
+<meta name="description" content="Twenty questions that score a carbon black plant on yield, energy, reliability, quality and safety, with next steps.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>.area{border:0;margin:0 0 36px;padding:0}.area:last-child{margin-bottom:0}
+.area legend{font:400 24px var(--display);margin-bottom:12px;padding:0}
+.q{padding:16px 0;border-top:1px solid var(--line-2)}
+.q p{margin-bottom:12px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:1px solid var(--line-2);border-radius:999px;font-size:15px;color:#dfe4e8}
+.opts label:hover span{border-color:var(--steel)}
+.opts input:checked+span{background:#fff;border-color:#fff;color:#000;font-weight:500}
+.opts input:focus-visible+span{outline:2px solid var(--flame);outline-offset:3px}
+.progress{font-size:14px;color:var(--faint)}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:#c4ccd3}
+.steps small{display:block;color:var(--faint);font-size:13px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="13" r="7" fill="#fff" fill-opacity=".9"/><circle cx="17" cy="13" r="7" fill="none" stroke="#ff7a2f" stroke-width="2"/></svg>CBworks</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav class="nav" id="nav" aria-label="Main"><a href="../index.html#tools">Tools</a><a href="../plants.html">Plants map</a><a href="../pidgraph.html">P&amp;ID Graph</a><a href="../productiongpt.html">ProductionGPT</a><a href="../about.html">About</a></nav>
+  <a class="btn btn-primary" href="health-check.html">Check your plant</a>
+</div></header>
+
+<main id="main" class="wrap">
+  <p class="crumb"><a href="../index.html#tools">Tools</a> / Assess</p>
+  <h1 class="tool-h">Plant health check</h1>
+  <p class="lead">Twenty questions on how your plant runs. Answer honestly: you get a score for each area, and the next steps that would help most. It takes about eight minutes, and your answers stay on this page.</p>
+  <div class="tool-grid">
+    <form class="panel" id="form" aria-label="Questions" onsubmit="return false">
+<fieldset class="area"><legend>Yield and feedstock</legend>
+<div class="q" role="radiogroup" aria-labelledby="q0"><p id="q0">Is yield tracked for every grade, every shift, against a target?</p><div class="opts"><label><input type="radio" id="q0v2" name="q0" value="2"><span>Yes</span></label><label><input type="radio" id="q0v1" name="q0" value="1"><span>Partly</span></label><label><input type="radio" id="q0v0" name="q0" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q1"><p id="q1">Is every feedstock delivery tested (BMCI, sulfur, asphaltenes) before it is used?</p><div class="opts"><label><input type="radio" id="q1v2" name="q1" value="2"><span>Yes</span></label><label><input type="radio" id="q1v1" name="q1" value="1"><span>Partly</span></label><label><input type="radio" id="q1v0" name="q1" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q2"><p id="q2">Does every grade have a written recipe for air, oil, gas, additive and quench position?</p><div class="opts"><label><input type="radio" id="q2v2" name="q2" value="2"><span>Yes</span></label><label><input type="radio" id="q2v1" name="q2" value="1"><span>Partly</span></label><label><input type="radio" id="q2v0" name="q2" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q3"><p id="q3">Are oil lances and nozzles inspected and changed on a schedule?</p><div class="opts"><label><input type="radio" id="q3v2" name="q3" value="2"><span>Yes</span></label><label><input type="radio" id="q3v1" name="q3" value="1"><span>Partly</span></label><label><input type="radio" id="q3v0" name="q3" value="0"><span>No</span></label></div></div>
+</fieldset>
+<fieldset class="area"><legend>Energy</legend>
+<div class="q" role="radiogroup" aria-labelledby="q4"><p id="q4">Is tail gas used for steam, power or dryer heat instead of being flared?</p><div class="opts"><label><input type="radio" id="q4v2" name="q4" value="2"><span>Yes</span></label><label><input type="radio" id="q4v1" name="q4" value="1"><span>Partly</span></label><label><input type="radio" id="q4v0" name="q4" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q5"><p id="q5">Is process air preheat temperature trended, and is the air preheater checked for leaks?</p><div class="opts"><label><input type="radio" id="q5v2" name="q5" value="2"><span>Yes</span></label><label><input type="radio" id="q5v1" name="q5" value="1"><span>Partly</span></label><label><input type="radio" id="q5v0" name="q5" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q6"><p id="q6">Is energy per tonne (fuel and power) reported every month?</p><div class="opts"><label><input type="radio" id="q6v2" name="q6" value="2"><span>Yes</span></label><label><input type="radio" id="q6v1" name="q6" value="1"><span>Partly</span></label><label><input type="radio" id="q6v0" name="q6" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q7"><p id="q7">Is dryer fuel per tonne tracked by grade?</p><div class="opts"><label><input type="radio" id="q7v2" name="q7" value="2"><span>Yes</span></label><label><input type="radio" id="q7v1" name="q7" value="1"><span>Partly</span></label><label><input type="radio" id="q7v0" name="q7" value="0"><span>No</span></label></div></div>
+</fieldset>
+<fieldset class="area"><legend>Reliability</legend>
+<div class="q" role="radiogroup" aria-labelledby="q8"><p id="q8">Is every trip and unplanned stop logged with its root cause?</p><div class="opts"><label><input type="radio" id="q8v2" name="q8" value="2"><span>Yes</span></label><label><input type="radio" id="q8v1" name="q8" value="1"><span>Partly</span></label><label><input type="radio" id="q8v0" name="q8" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q9"><p id="q9">Are reactor skin temperatures monitored with alarms for hot spots?</p><div class="opts"><label><input type="radio" id="q9v2" name="q9" value="2"><span>Yes</span></label><label><input type="radio" id="q9v1" name="q9" value="1"><span>Partly</span></label><label><input type="radio" id="q9v0" name="q9" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q10"><p id="q10">Is bag filter differential pressure trended and bag replacement planned?</p><div class="opts"><label><input type="radio" id="q10v2" name="q10" value="2"><span>Yes</span></label><label><input type="radio" id="q10v1" name="q10" value="1"><span>Partly</span></label><label><input type="radio" id="q10v0" name="q10" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q11"><p id="q11">Are critical spares (lances, bags, pelletizer pins) kept in stock?</p><div class="opts"><label><input type="radio" id="q11v2" name="q11" value="2"><span>Yes</span></label><label><input type="radio" id="q11v1" name="q11" value="1"><span>Partly</span></label><label><input type="radio" id="q11v0" name="q11" value="0"><span>No</span></label></div></div>
+</fieldset>
+<fieldset class="area"><legend>Quality</legend>
+<div class="q" role="radiogroup" aria-labelledby="q12"><p id="q12">Are surface area, OAN and tint tested every shift with control limits?</p><div class="opts"><label><input type="radio" id="q12v2" name="q12" value="2"><span>Yes</span></label><label><input type="radio" id="q12v1" name="q12" value="1"><span>Partly</span></label><label><input type="radio" id="q12v0" name="q12" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q13"><p id="q13">Is there a written grade change procedure with a target transition time?</p><div class="opts"><label><input type="radio" id="q13v2" name="q13" value="2"><span>Yes</span></label><label><input type="radio" id="q13v1" name="q13" value="1"><span>Partly</span></label><label><input type="radio" id="q13v0" name="q13" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q14"><p id="q14">Are off-spec lots tracked by cause and by cost?</p><div class="opts"><label><input type="radio" id="q14v2" name="q14" value="2"><span>Yes</span></label><label><input type="radio" id="q14v1" name="q14" value="1"><span>Partly</span></label><label><input type="radio" id="q14v0" name="q14" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q15"><p id="q15">Is grit or sieve residue tested on every lot?</p><div class="opts"><label><input type="radio" id="q15v2" name="q15" value="2"><span>Yes</span></label><label><input type="radio" id="q15v1" name="q15" value="1"><span>Partly</span></label><label><input type="radio" id="q15v0" name="q15" value="0"><span>No</span></label></div></div>
+</fieldset>
+<fieldset class="area"><legend>Safety and people</legend>
+<div class="q" role="radiogroup" aria-labelledby="q16"><p id="q16">Is there a current risk assessment for combustible dust and CO?</p><div class="opts"><label><input type="radio" id="q16v2" name="q16" value="2"><span>Yes</span></label><label><input type="radio" id="q16v1" name="q16" value="1"><span>Partly</span></label><label><input type="radio" id="q16v0" name="q16" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q17"><p id="q17">Are interlocks and shutdown valves proof-tested on schedule?</p><div class="opts"><label><input type="radio" id="q17v2" name="q17" value="2"><span>Yes</span></label><label><input type="radio" id="q17v1" name="q17" value="1"><span>Partly</span></label><label><input type="radio" id="q17v0" name="q17" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q18"><p id="q18">Are start-up, shutdown and grade change procedures written, and are new operators trained on them?</p><div class="opts"><label><input type="radio" id="q18v2" name="q18" value="2"><span>Yes</span></label><label><input type="radio" id="q18v1" name="q18" value="1"><span>Partly</span></label><label><input type="radio" id="q18v0" name="q18" value="0"><span>No</span></label></div></div>
+<div class="q" role="radiogroup" aria-labelledby="q19"><p id="q19">Are near misses reported and reviewed every week?</p><div class="opts"><label><input type="radio" id="q19v2" name="q19" value="2"><span>Yes</span></label><label><input type="radio" id="q19v1" name="q19" value="1"><span>Partly</span></label><label><input type="radio" id="q19v0" name="q19" value="0"><span>No</span></label></div></div>
+</fieldset>
+    </form>
+    <section class="results" aria-label="Results" aria-live="polite">
+      <div class="kpis">
+        <div class="kpi hot"><p>Overall score</p><strong id="o-all">–</strong></div>
+        <div class="kpi"><p>Weakest area</p><strong id="o-weak" style="font-size:22px">–</strong></div>
+      </div>
+      <p class="progress" id="o-prog">0 of 20 answered</p>
+      <div class="note"><h2>Score by area</h2><div class="bars" id="bars"></div></div>
+      <div class="note"><h2>Your next steps</h2><ol class="steps" id="steps"><li>Answer a few questions to see your next steps.</li></ol></div>
+      <div class="acts no-print"><button class="btn btn-ghost plain" type="button" id="print">Print or save as PDF</button><button class="btn btn-ghost plain" type="button" id="reset">Clear answers</button></div>
+      <details class="how"><summary>How this is scored</summary><div>
+        <p>Yes scores 2, partly scores 1 and no scores 0. Each area's score is its points as a share of the points available for the questions you answered.</p>
+        <p>Next steps list your "no" answers first, then "partly", starting with your weakest area.</p>
+        <p>This is a self-assessment of good practice, not an audit or a benchmark against other plants.</p>
+      </div></details>
+      <div class="no-print"><p class="small-h">Related tools</p><div class="related"><a href="margin.html">Margin and feedstock</a><a href="grade-change.html">Grade change cost</a><a href="co2.html">CO₂ footprint</a></div></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap"><span>CBworks, practical tools for carbon black production</span><nav aria-label="Footer"><a href="../index.html#tools">Tools</a><a href="../about.html">About</a><a href="mailto:zaiffaiz044@gmail.com">Contact</a></nav></div></footer>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+  var AREAS=["Yield and feedstock", "Energy", "Reliability", "Quality", "Safety and people"],Q=[{"a": 0, "n": "Report yield per grade each shift against a target, so a drop is caught within a day."}, {"a": 0, "n": "Test each feedstock lot before use and adjust the air and oil setpoints to its quality."}, {"a": 0, "n": "Write a controlled recipe for every grade, and review it when a grade runs off target."}, {"a": 0, "n": "Put lance and nozzle checks on a schedule. Poor atomisation costs yield and makes grit."}, {"a": 1, "n": "Find where tail gas is flared and price what it would earn as steam, power or dryer fuel."}, {"a": 1, "n": "Trend air preheat temperature and inspect the air preheater for leaks and fouling."}, {"a": 1, "n": "Report fuel and power per tonne monthly, so energy losses show up."}, {"a": 1, "n": "Track dryer fuel per tonne by grade, and check pellet moisture going in."}, {"a": 2, "n": "Log every trip with a root cause and review repeat causes each month."}, {"a": 2, "n": "Add skin temperature alarms on the reactor, so refractory damage is caught early."}, {"a": 2, "n": "Trend filter dP and plan bag changes, rather than waiting for failures."}, {"a": 2, "n": "List the spares that would stop the line and keep a minimum stock of each."}, {"a": 3, "n": "Plot every shift\u2019s lab results on control charts with limits, not just spec limits."}, {"a": 3, "n": "Write a grade change procedure and measure each transition against a target time."}, {"a": 3, "n": "Record the cause and cost of every off-spec lot, then fix the biggest cause first."}, {"a": 3, "n": "Test grit on every lot. A rising trend often points to coke or refractory problems."}, {"a": 4, "n": "Review the risk assessment for combustible dust and CO, including confined spaces."}, {"a": 4, "n": "Proof-test every interlock and shutdown valve on a fixed schedule and record the results."}, {"a": 4, "n": "Write the key procedures and use them to train and sign off new operators."}, {"a": 4, "n": "Make near-miss reporting easy and review the reports every week."}],form=document.getElementById('form');
+  function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  function run(){
+    var ans=Q.map(function(q,i){var c=form.querySelector('input[name=q'+i+']:checked');return c?+c.value:null});
+    var done=ans.filter(function(a){return a!==null}).length;
+    var sc=AREAS.map(function(n,ai){var p=0,m=0;ans.forEach(function(a,i){if(Q[i].a===ai&&a!==null){p+=a;m+=2}});return {n:n,i:ai,v:m?p/m:null}});
+    var tp=0,tm=0;ans.forEach(function(a){if(a!==null){tp+=a;tm+=2}});
+    var $=function(id,t){document.getElementById(id).textContent=t};
+    $('o-prog',done+' of '+Q.length+' answered');
+    $('o-all',tm?Math.round(tp/tm*100)+'%':'–');
+    var rated=sc.filter(function(s){return s.v!==null}).sort(function(a,b){return a.v-b.v});
+    $('o-weak',rated.length?rated[0].n:'–');
+    document.getElementById('bars').innerHTML=sc.map(function(s){var w=s.v===null?0:s.v*100;return '<div class="bar"><div class="bl"><span>'+s.n+'</span><span>'+(s.v===null?'Not answered':Math.round(w)+'%')+'</span></div><div class="bt"><div class="bf'+(rated.length&&s===rated[0]?' f':'')+'" style="width:'+w.toFixed(0)+'%"></div></div></div>'}).join('');
+    var order={};rated.forEach(function(s,k){order[s.i]=k});
+    var todo=ans.map(function(a,i){return {a:a,i:i}}).filter(function(x){return x.a!==null&&x.a<2}).sort(function(x,y){return x.a-y.a||order[Q[x.i].a]-order[Q[y.i].a]});
+    document.getElementById('steps').innerHTML=!done?'<li>Answer a few questions to see your next steps.</li>':!todo.length?'<li>Everything you answered is in place. Keep reviewing it each year.</li>':todo.slice(0,6).map(function(x){return '<li>'+esc(Q[x.i].n)+'<small>'+AREAS[Q[x.i].a]+(x.a===1?', partly in place':', not in place')+'</small></li>'}).join('')+(todo.length>6?'<li>'+(todo.length-6)+' more to look at after these.</li>':'');
+  }
+  form.addEventListener('change',run);form.addEventListener('input',run);
+  document.getElementById('print').addEventListener('click',function(){try{window.print()}catch(e){}});
+  document.getElementById('reset').addEventListener('click',function(){form.reset();run()});
+  run();
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
