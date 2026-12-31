@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBworks: light on black</title>
+<meta name="claude:search" content="Landing page of CBworks, free tools for carbon black production. A 3D furnace black plant fills the first screen; clicking a unit flies the camera to it and opens its common problems and tools. Below, a section on what carbon black is, three questions every plant faces (margin, carbon, control), open projects and an index of every tool. Minimal black and copper design.">
+<meta name="description" content="Free, open tools for the people who make carbon black: margin, CO₂, grade change and plant health, built on the plant floor. Runs in your browser.">
+<meta property="og:title" content="CBworks: light on black">
+<meta property="og:description" content="Free, open tools for the people who make carbon black.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* hero */
+.stage{position:relative;height:100vh;min-height:700px;max-height:1050px;overflow:hidden;background:#000}
+.gl{position:absolute;inset:0}
+.gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.gl canvas:active{cursor:grabbing}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#000 0,rgba(0,0,0,.85) 18%,transparent 46%),linear-gradient(180deg,rgba(0,0,0,.7) 0,transparent 20%)}
+.hud{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hero-row{position:absolute;left:0;right:0;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end;gap:48px;transition:opacity .45s,visibility .45s}
+.copy h1{font:300 clamp(56px,8vw,124px)/.94 var(--display);letter-spacing:-.05em;margin-bottom:24px}
+.copy p{font-size:19px;color:var(--muted);max-width:30ch;margin-bottom:30px}
+.ctas{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.tlink{color:#fff;text-decoration:none;font-size:15px;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:2px}
+.tlink:hover{color:#fff;border-color:#fff}
+.index{min-width:300px}
+.index p{font-size:13px;color:var(--faint);margin-bottom:10px}
+.index ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 28px;border-top:1px solid var(--line)}
+.index button{width:100%;display:flex;gap:12px;align-items:baseline;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;font:inherit;font-size:14px;color:rgba(255,255,255,.78);cursor:pointer;text-align:left;transition:color .2s}
+.index button i{font-style:normal;font-size:11px;color:var(--faint);width:14px;font-variant-numeric:tabular-nums}
+.index button:hover,.index button[aria-current=true]{color:#fff}
+.index button[aria-current=true] i{color:var(--flame)}
+.stage.focused .hero-row{opacity:0;visibility:hidden}
+.card{position:absolute;right:max(32px,calc((100vw - var(--max))/2 + 32px));top:100px;bottom:40px;width:380px;overflow:auto;background:rgba(10,10,11,.72);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid var(--line-2);border-radius:26px;padding:28px;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .4s,visibility .4s,transform .4s}
+.stage.focused .card{opacity:1;visibility:visible;transform:none}
+.card .step{font-size:13px;color:var(--copper);margin-bottom:6px}
+.card h2{font-size:32px;font-weight:300;letter-spacing:-.03em;margin-bottom:10px}
+.card .what{color:var(--muted);margin-bottom:22px;font-size:16px}
+.card h3{font:500 13px var(--body);color:var(--faint);margin:0 0 10px}
+.probs{margin:0 0 24px;padding-left:18px;color:rgba(255,255,255,.85);display:flex;flex-direction:column;gap:4px;font-size:15px}
+.tl{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid var(--line)}
+.tl a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line);color:#fff;text-decoration:none}
+.tl a:hover b{color:var(--flame-soft)}
+.tl b{font-weight:400;display:block;transition:color .2s}.tl small{display:block;font-size:13px;color:var(--faint)}
+.card-nav{display:flex;gap:8px;flex-wrap:wrap}
+.card-nav button{font:inherit;font-size:14px;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line-2);background:transparent;color:#fff;cursor:pointer}
+.card-nav button:hover{border-color:rgba(255,255,255,.45)}
+.card-nav button:disabled{opacity:.3;cursor:default}
+.ubar{position:absolute;z-index:3;left:max(32px,calc((100vw - var(--max))/2 + 32px));bottom:40px;display:flex;align-items:center;gap:2px;padding:5px;border-radius:99px;background:rgba(10,10,11,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line-2);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .35s,visibility .35s,transform .35s;max-width:calc(100% - 32px);overflow-x:auto;scrollbar-width:none}
+.stage.focused .ubar{opacity:1;visibility:visible;transform:none}
+.ubar button{flex-shrink:0;border:0;background:none;color:rgba(255,255,255,.75);font:inherit;font-size:13px;min-width:44px;min-height:44px;padding:0 10px;border-radius:99px;cursor:pointer;font-variant-numeric:tabular-nums}
+@media (hover:hover){.ubar button:hover{background:rgba(255,255,255,.08);color:#fff}}
+.ubar button[aria-current=true]{background:#fff;color:#000}
+.ubar .back{position:sticky;left:0;z-index:1;background:rgb(16,16,17);display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;color:#fff;border-right:1px solid var(--line-2);border-radius:99px 0 0 99px;margin-right:4px}
+.ubar .back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card .x{position:sticky;top:0;float:right;margin:-8px -8px 0 0;width:40px;height:40px;border-radius:99px;border:1px solid var(--line-2);background:rgba(10,10,11,.8);color:#fff;cursor:pointer;display:grid;place-items:center;z-index:2}
+.card .x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.card .x:hover{border-color:rgba(255,255,255,.45)}
+@media (max-width:1000px){.ubar{left:50%;transform:translate(-50%,10px);bottom:14px}.stage.focused .ubar{transform:translateX(-50%)}}
+.p-label{position:absolute;left:0;top:0;z-index:1;pointer-events:none;font:500 13px var(--display);padding:6px 12px;border-radius:99px;background:rgba(10,10,11,.8);border:1px solid var(--line-2);color:#fff;white-space:nowrap}
+.p-label.sel{background:#fff;border-color:#fff;color:#000}
+.nogl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);padding:40px;text-align:center}
+@media (max-width:1000px){
+  .stage{height:auto;max-height:none;min-height:0;overflow:visible;display:flex;flex-direction:column}
+  .stage::after{display:none}
+  .hud{display:contents}
+  .gl{position:relative;order:1;height:62vh;min-height:360px;max-height:560px}
+  .gl::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000,transparent 30%),linear-gradient(180deg,#000,transparent 22%);pointer-events:none}
+  .hero-row{position:static;order:2;flex-direction:column;align-items:stretch;gap:44px;padding-top:0}
+  .stage.focused .hero-row{opacity:1;visibility:visible}
+  .index{min-width:0}
+  .card{position:static;order:3;width:auto;margin:32px 16px 0;opacity:1;visibility:visible;transform:none;display:none}
+  .stage.focused .card{display:block}
+}
+
+/* about carbon black */
+.about-cb{padding:170px 0 150px}
+.cb-h{font:300 clamp(40px,6.2vw,96px)/1.02 var(--display);letter-spacing:-.05em;margin:0 0 64px}
+.cb-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;margin-bottom:72px}
+.cb-cols p{font-size:clamp(17px,1.35vw,20px);line-height:1.6;color:var(--muted)}
+@media (max-width:760px){.cb-cols{grid-template-columns:1fr;gap:20px}}
+.uses{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.uses li{padding:24px 24px 0 0}
+.uses li+li{padding-left:24px;border-left:1px solid var(--line)}
+.uses b{display:block;font-weight:400;font-size:19px;margin-bottom:6px}
+.uses span{font-size:14px;color:var(--faint)}
+@media (max-width:900px){.uses{grid-template-columns:1fr 1fr}.uses li:nth-child(3){padding-left:0;border-left:0}.uses li{padding-bottom:20px}}
+@media (max-width:480px){.uses{grid-template-columns:1fr}.uses li+li{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+/* statement */
+.statement{padding:150px 0 150px}
+.statement p{font:300 clamp(30px,4.3vw,64px)/1.14 var(--display);letter-spacing:-.04em;max-width:none}
+.statement p span{color:rgba(255,255,255,.38)}
+
+/* questions */
+.qs{border-top:1px solid var(--line)}
+.q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:32px;align-items:center;padding:44px 0;border-bottom:1px solid var(--line);color:#fff;text-decoration:none}
+.q h3{font:300 clamp(40px,5vw,72px)/1 var(--display);letter-spacing:-.045em;transition:color .3s}
+.q p{font-size:20px;line-height:1.4;color:rgba(255,255,255,.85);max-width:30ch}
+.q small{display:block;font-size:14px;color:var(--faint);margin-top:8px}
+.q .go{width:56px;height:56px;border-radius:99px;border:1px solid var(--line-2);display:grid;place-items:center;transition:background .3s,border-color .3s,transform .3s}
+.q .go svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.q:hover h3{color:var(--flame-soft)}
+.q:hover .go{background:#fff;border-color:#fff;transform:translateX(4px)}
+.q:hover .go svg{stroke:#000}
+@media (max-width:760px){.q{grid-template-columns:1fr auto;gap:14px 20px;padding:32px 0}.q h3{grid-column:1/-1}.q .go{width:48px;height:48px}}
+
+/* open projects */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px;margin-top:56px}
+.duo a{display:block;color:#fff;text-decoration:none}
+.duo .media{position:relative;width:100%;aspect-ratio:16/10;border-radius:24px;border:1px solid var(--line);margin-bottom:22px;overflow:hidden;transition:border-color .3s}
+.duo .media.globe{background:radial-gradient(80% 70% at 50% 55%,#140c06 0,#000 70%)}
+.duo .media canvas{position:absolute;inset:0;display:block}
+.duo .media.pid{background:#0d0f12}
+.duo .media img,.duo .media video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.duo a:hover .media{border-color:var(--line-2)}
+.duo a:hover .media img,.duo a:hover .media video{transform:scale(1.03)}
+.duo h3{font-size:26px;font-weight:300;letter-spacing:-.025em;margin-bottom:6px}
+.duo p{color:var(--faint);font-size:15px}
+
+/* index of tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 56px;margin-top:48px;border-top:1px solid var(--line)}
+.tools a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line);color:#fff;text-decoration:none}
+.tools b{font-weight:400;font-size:18px;transition:color .2s}
+.tools small{grid-column:1;font-size:14px;color:var(--faint)}
+.tools .tag{grid-row:1/span 2;grid-column:2;align-self:center}
+.tools a:hover b{color:var(--flame-soft)}
+.tools a[aria-disabled]{cursor:default}.tools a[aria-disabled] b{color:rgba(255,255,255,.55)}
+
+/* closing */
+.closing{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;padding:72px 64px;align-items:end}
+@media (max-width:860px){.closing{grid-template-columns:1fr;padding:40px 26px}}
+.closing h2{font:300 clamp(32px,3.7vw,54px)/1.06 var(--display);letter-spacing:-.04em;margin-bottom:22px}
+.closing{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.me{display:flex;align-items:center;gap:14px;margin-top:30px}
+.me img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.me b{display:block;font-weight:500;color:#111;font-size:15px}.me span{font-size:13px;color:rgba(0,0,0,.6)}
+.sub{display:flex;flex-direction:column;gap:12px}
+.sub label{font-weight:500;color:#111}
+.sub .in{display:flex;gap:8px;flex-wrap:wrap}
+.sub input[type=email]{flex:1 1 200px;min-height:48px;padding:0 18px;border-radius:99px;border:1px solid rgba(0,0,0,.18);background:rgba(255,255,255,.7);color:#111;font:inherit;font-size:16px}
+.sub input[type=email]:focus{outline:2px solid #111;outline-offset:2px}
+.sub small{color:rgba(0,0,0,.6);font-size:13px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="13" r="7" fill="#fff" fill-opacity=".9"/><circle cx="17" cy="13" r="7" fill="none" stroke="#ff7a2f" stroke-width="2"/></svg>CBworks</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#tools">Tools</a>
+      <a href="plants.html">Plants map</a>
+      <a href="pidgraph.html">P&amp;ID Graph</a>
+      <a href="productiongpt.html">ProductionGPT</a>
+      <a href="about.html">About</a>
+    </nav>
+    <a class="btn btn-primary" href="tools/health-check.html">Check your plant</a>
+  </div>
+</header>
+
+<main id="main" class="flush">
+<section class="hero" aria-label="Interactive plant">
+  <div class="stage" id="stage">
+    <div class="gl" id="gl"><div class="ubar" id="ubar" aria-label="Jump to a unit"></div></div>
+    <div class="hud">
+      <div class="hero-row wrap">
+        <div class="copy">
+          <h1>Light on<br>black.</h1>
+          <p>Free, open tools for the people who make carbon black.</p>
+          <div class="ctas"><a class="btn btn-primary" href="tools/health-check.html">Check your plant</a><a class="tlink" href="#tools">See free tools</a></div>
+        </div>
+        <div class="index">
+          <p id="hint">Explore the plant. Drag to turn it, or pick a unit.</p>
+          <ol id="flow" aria-label="Plant units in process order"></ol>
+        </div>
+      </div>
+      <aside class="card" id="card" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<section class="about-cb"><div class="wrap">
+  <p class="eyebrow">Carbon black</p>
+  <h2 class="cb-h">The reason a tyre lasts is a black powder most people never see.</h2>
+  <div class="cb-cols">
+    <p>Carbon black is almost pure carbon, made as particles a few dozen nanometres across that fuse into tiny branched clusters. Mixed into rubber, those clusters make it strong, stiff and hard-wearing. A quarter or more of a tyre's weight can be carbon black.</p>
+    <p>Nearly all of it is made in an oil furnace: heavy aromatic oil is sprayed into a flame and cracks into carbon in milliseconds, then is quenched, filtered, pelletised and dried. Small changes in that flame decide the grade, the yield and the CO₂ behind every tonne.</p>
+  </div>
+  <ul class="uses">
+    <li><b>Tyres and rubber</b><span>Strength, grip and wear life</span></li>
+    <li><b>Inks and coatings</b><span>The deepest, most stable black</span></li>
+    <li><b>Plastics</b><span>Colour and protection from sunlight</span></li>
+    <li><b>Batteries and cables</b><span>Conductivity where it counts</span></li>
+  </ul>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <p class="eyebrow">Three questions every plant faces</p>
+  <div class="qs">
+    <a class="q" href="tools/margin.html"><h3>Margin</h3><p>What is one point of yield worth to you today?<small>Margin and feedstock calculator</small></p><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="q" href="tools/co2.html"><h3>Carbon</h3><p>How much CO₂ is behind each tonne you ship?<small>CO₂ footprint estimator</small></p><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="q" href="tools/health-check.html"><h3>Control</h3><p>Where is your plant losing tonnes, time and safety margin?<small>Plant health check</small></p><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  </div>
+</div></section>
+
+<section class="sec" id="explore"><div class="wrap">
+  <p class="eyebrow">Open to the industry</p>
+  <h2>See the whole picture</h2>
+  <div class="duo">
+    <a href="plants.html"><div class="media globe" data-mini-globe="assets/countries-110m.json" role="img" aria-label="A slowly turning globe with glowing carbon black plants"></div><h3>Carbon Black Plants</h3><p>92 plants on a live globe, by producer and route.</p></a>
+    <a href="pidgraph.html"><div class="media pid"><video src="assets/pid-live.mp4" poster="assets/shot-pid.jpg" autoplay muted loop playsinline preload="metadata" width="1280" height="738" aria-label="The P&amp;ID knowledge graph answering five questions in turn: a control loop, the oil path to the reactor, an interlock, the reactor feeds and the quench loop"></video></div><h3>P&amp;ID Graph</h3><p>Any P&amp;ID, read as a map of equipment, loops and trips.</p></a>
+  </div>
+</div></section>
+
+<section class="sec" id="tools"><div class="wrap">
+  <p class="eyebrow">Index</p>
+  <h2>Every tool</h2>
+  <div class="tools">
+    <a href="tools/margin.html"><b>Margin and feedstock</b><small>Cost and margin per tonne</small><span class="tag new">New</span></a>
+    <a href="tools/co2.html"><b>CO₂ footprint</b><small>A first estimate per tonne</small><span class="tag new">New</span></a>
+    <a href="tools/grade-change.html"><b>Grade change cost</b><small>What each transition costs</small><span class="tag new">New</span></a>
+    <a href="tools/health-check.html"><b>Plant health check</b><small>Twenty questions, one scorecard</small><span class="tag new">New</span></a>
+    <a href="productiongpt.html#calc"><b>Shift toolkit</b><small>Nine calculators for daily checks</small><span class="tag live">Live</span></a>
+    <a href="productiongpt.html#trouble"><b>Troubleshooting guide</b><small>Sixteen symptoms, causes and first checks</small><span class="tag live">Live</span></a>
+    <a href="plants.html"><b>Carbon Black Plants</b><small>The industry on one globe</small><span class="tag live">Live</span></a>
+    <a href="productiongpt.html"><b>ProductionGPT</b><small>The process, explained</small><span class="tag live">Live</span></a>
+    <a href="#tools" aria-disabled="true"><b>Lab data drift check</b><small>Control charts for iodine, OAN, tint</small><span class="tag">Soon</span></a>
+    <a href="#tools" aria-disabled="true"><b>rCB blend</b><small>How much recovered black a compound takes</small><span class="tag">Soon</span></a>
+  </div>
+</div></section>
+
+<section class="sec" id="about" style="padding-top:0"><div class="wrap">
+  <div class="panel-light closing">
+    <div>
+      <h2>By a production engineer.<br>For everyone on the line.</h2>
+      <p>Every tool starts as a problem met on a real shift.</p>
+      <div class="me"><img src="assets/faiz.jpg" alt="Faiz M." width="52" height="52" loading="lazy"><div><b>Faiz M.</b><span>Carbon Black Production Specialist · <a href="about.html" style="color:#7a3a10">About CBworks</a></span></div></div>
+    </div>
+    <div class="sub">
+      <p style="font-weight:500;color:#111">New tools, when they're ready</p>
+      <p style="font-size:15px">Want a heads-up when the next tool launches, or have a problem worth a tool? Write to me.</p>
+      <div class="in"><a class="btn btn-primary" href="mailto:zaiffaiz044@gmail.com?subject=CBworks%20updates">Email Faiz</a></div>
+      <small>zaiffaiz044@gmail.com</small>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap"><span>CBworks · Light on black.</span><nav aria-label="Footer"><a href="#tools">Tools</a><a href="plants.html">Plants map</a><a href="about.html">About</a><a href="mailto:zaiffaiz044@gmail.com">Contact</a></nav></div></footer>
+
+<script src="assets/site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
+<script src="assets/plants-data.js" defer></script>
+<script src="assets/mini-globe.js" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import {mountPlant} from './assets/plant3d.js';
+const G='';
+const T={
+  margin:{n:'Margin and feedstock',s:'Calculator',h:'tools/margin.html'},
+  co2:{n:'CO₂ footprint',s:'Estimator',h:'tools/co2.html'},
+  grade:{n:'Grade change cost',s:'Calculator',h:'tools/grade-change.html'},
+  health:{n:'Plant health check',s:'Assessment',h:'tools/health-check.html'},
+  kit:{n:'Shift toolkit',s:'9 calculators',h:G+'productiongpt.html#calc'},
+  trouble:{n:'Troubleshooting guide',s:'16 symptoms',h:G+'productiongpt.html#trouble'}
+};
+const U=[
+  {id:'feedstock',n:'Feedstock',w:'Carbon black oil arrives, is tested and is heated before it goes to the reactor.',p:['Price swings that follow crude oil','Changing BMCI, sulfur and asphaltenes','Sludge building up in tanks'],t:['margin','co2','kit']},
+  {id:'reactor',n:'Reactor',w:'Oil is sprayed into a stream of very hot combustion gas and cracks into carbon in milliseconds.',p:['Yield below target','Grit from coke or refractory','Surface area drifting off grade'],t:['kit','trouble','grade']},
+  {id:'heat',n:'Quench and heat recovery',w:'Water sprays stop the reaction, then the hot smoke preheats the process air.',p:['Air preheater leaks or fouling','Low air preheat costing fuel and yield','Quench water quality'],t:['kit','co2','health']},
+  {id:'filter',n:'Bag filter',w:'Thousands of bags separate the carbon black from the tail gas.',p:['Differential pressure climbing','Bag failures and emissions','Condensation when it runs too cold'],t:['trouble','health']},
+  {id:'tailgas',n:'Tail gas and energy',w:'The leftover gas, rich in hydrogen and CO, is burned for steam, power and dryer heat.',p:['Flaring energy you could use','Customers asking for CO₂ per tonne','Boiler upsets during grade changes'],t:['co2','margin']},
+  {id:'pelletizer',n:'Pelletizer',w:'Fluffy black is mixed with water and binder and rolled into pellets.',p:['Weak or dusty pellets','Pin and shaft wear','Water ratio drift'],t:['trouble','health']},
+  {id:'dryer',n:'Dryer',w:'A rotary drum heated by burning tail gas dries the wet pellets.',p:['Moisture out of spec','High fuel use per tonne','Pellets breaking up'],t:['kit','co2']},
+  {id:'storage',n:'Storage and packing',w:'Product is tested, stored by grade and packed in bags or bulk.',p:['Off-spec lots after grade changes','Contamination between grades','Lab results drifting'],t:['grade','health']}
+];
+const names=Object.fromEntries(U.map(u=>[u.id,u.n]));
+const $=s=>document.querySelector(s),card=$('#card'),flow=$('#flow'),stage=$('#stage');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wide=()=>innerWidth>1000;
+let cur=null;
+flow.innerHTML=U.map((u,i)=>`<li><button type="button" data-u="${u.id}" aria-current="false"><i>${String(i+1).padStart(2,'0')}</i>${esc(u.n)}</button></li>`).join('');
+const ubar=$('#ubar');
+ubar.innerHTML=`<button type="button" class="back" data-go="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Whole plant</button>`+U.map((u,i)=>`<button type="button" data-jump="${u.id}" title="${esc(u.n)}" aria-label="${esc(u.n)}" aria-current="false">${String(i+1).padStart(2,'0')}</button>`).join('');
+ubar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go==='all')open(null);else open(b.dataset.jump)});
+const plant=mountPlant($('#gl'),{names,onPick:id=>open(id),onEmpty:()=>{if(cur)open(null)},fill:innerWidth>1000?1.12:1,shiftX:2,ty:innerWidth>1000?-9:4});
+if(!plant){$('#gl').innerHTML='<p class="nogl">The 3D plant needs WebGL, which this browser has turned off. Pick a unit from the list to browse its tools.</p>'}
+const toolLink=k=>{const t=T[k];return `<li><a href="${t.h}"><span><b>${esc(t.n)}</b><small>${esc(t.s)}</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>`};
+function open(id){
+  if(!id){cur=null;stage.classList.remove('focused');plant&&plant.overview();plant&&plant.offset(0);sync();return}
+  cur=id;const i=U.findIndex(u=>u.id===id),u=U[i];
+  card.innerHTML=`<button type="button" class="x" data-go="all" aria-label="Back to the whole plant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><p class="step">${String(i+1).padStart(2,'0')} / 08</p><h2>${esc(u.n)}</h2><p class="what">${esc(u.w)}</p>
+    <h3>Where it goes wrong</h3><ul class="probs">${u.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <h3>Tools for this</h3><ul class="tl">${u.t.map(toolLink).join('')}</ul>
+    <div class="card-nav"><button type="button" data-go="${i-1}" ${i===0?'disabled':''}>Previous</button><button type="button" data-go="${i+1}" ${i===U.length-1?'disabled':''}>Next</button><button type="button" data-go="all">Whole plant</button></div>`;
+  stage.classList.add('focused');plant&&plant.focus(id);plant&&plant.offset(wide()?200:0);sync();
+  if(!wide()){const r=$('#gl').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('#gl').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+}
+function sync(){flow.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.u===cur));ubar.querySelectorAll('[data-jump]').forEach(b=>b.setAttribute('aria-current',b.dataset.jump===cur));const c=ubar.querySelector('[aria-current=true]');if(c)ubar.scrollLeft=c.offsetLeft-ubar.clientWidth/2+c.offsetWidth/2}
+flow.addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.dataset.u===cur?null:b.dataset.u)});
+card.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;open(g==='all'?null:U[+g].id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)open(null)});
+if(matchMedia('(pointer: coarse)').matches)$('#hint').textContent='Explore the plant. Swipe sideways to turn it, tap a unit to open it.';
+else $('#hint').textContent='Explore the plant. Drag to turn it, click a unit, or double-click to zoom out.';
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('video[autoplay]').forEach(v=>{v.removeAttribute('autoplay');v.pause()});
+document.querySelectorAll('a[aria-disabled]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

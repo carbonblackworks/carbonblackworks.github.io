@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carbon Black Plants | CBworks</title>
+<meta name="claude:search" content="An interactive 3D globe of the world's carbon black plants on CBworks. Drag to spin, zoom in, and click a glowing plant for its capacity, grades, company website and nearest plants. Filter by production route, producer, grade, capacity and ISCC PLUS, then read route explainers, a producer ranking, a sortable table of every plant and sources. Black and copper premium design.">
+<meta name="description" content="Where the world's carbon black is made: 92 plants on an interactive globe, by producer and production route, with published capacities and sources.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.stage{position:relative;height:100vh;min-height:700px;max-height:1100px;background:#000;overflow:hidden}
+#globe{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#globe.drag{cursor:grabbing}#globe.hot{cursor:pointer}
+.glass{background:rgba(12,12,13,.68);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid var(--line-2)}
+.lhs{position:absolute;left:max(24px,calc((100vw - 1320px)/2 + 24px));top:96px;bottom:24px;width:340px;display:flex;flex-direction:column;gap:14px;z-index:3;pointer-events:none}
+.lhs>*{pointer-events:auto}
+.ttl .eyebrow{margin-bottom:10px}
+.ttl h1{font-size:clamp(38px,3.6vw,54px);line-height:1.03;letter-spacing:-.035em;margin-bottom:12px}
+.ttl p{color:var(--muted);font-size:16px;max-width:34ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.stats b{display:block;font:300 28px/1.1 var(--display);letter-spacing:-.02em}
+.stats span{font-size:12px;color:var(--faint);line-height:1.3;display:block;margin-top:2px}
+.filters{border-radius:24px;padding:18px 18px 16px;overflow-y:auto;min-height:0;flex:1 1 auto;scrollbar-width:thin}
+.filters h2{font:500 13px var(--body);color:var(--faint);margin:0 0 10px;letter-spacing:0}
+.filters .grp{margin-bottom:18px}
+.route{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px 8px 4px;border-radius:12px;cursor:pointer;width:100%;background:none;border:0;text-align:left;color:#fff;font:inherit;font-size:14px}
+.route:hover{background:rgba(255,255,255,.05)}
+.route .d{width:12px;height:12px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.route small{display:block;font-size:12px;color:var(--faint)}
+.route.off{opacity:.4}
+.route.sel{background:rgba(255,255,255,.07)}
+.sw{width:38px;height:22px;border-radius:20px;background:rgba(255,255,255,.12);position:relative;border:0;padding:0;cursor:pointer;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);transition:.18s}
+.sw[aria-pressed=true]{background:rgba(255,255,255,.9)}.sw[aria-pressed=true]::after{left:19px;background:#000}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.filters .chip{min-height:34px;font-size:13px;padding:0 12px}
+.check{display:flex;align-items:center;gap:10px;font-size:14px;min-height:34px;cursor:pointer;color:rgba(255,255,255,.85)}
+.check input{width:18px;height:18px;accent-color:var(--flame)}
+.search{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line-2);border-radius:99px;padding:11px 16px;font:inherit;font-size:16px;color:#fff}
+.search:focus{outline:none;border-color:var(--flame)}
+.reset{background:none;border:0;color:var(--faint);font:inherit;font-size:13px;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.rtools{position:absolute;top:96px;right:max(24px,calc((100vw - 1320px)/2 + 24px));display:flex;gap:10px;align-items:flex-start;z-index:3}
+.seg{display:flex;border-radius:99px;padding:4px;gap:2px}
+.seg span{font-size:12px;color:var(--faint);padding:0 8px 0 10px;align-self:center}
+.seg button{border:0;background:none;border-radius:99px;padding:0 12px;min-height:34px;font:inherit;font-size:13px;color:rgba(255,255,255,.75);cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#000}
+.zoom{display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:99px;font-size:20px;line-height:1;color:#fff;cursor:pointer}
+.regions{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:99px;z-index:3;max-width:calc(100% - 40px);overflow-x:auto;scrollbar-width:none}
+.regions button{border:0;background:none;border-radius:99px;padding:0 15px;min-height:42px;font:inherit;font-size:14px;color:rgba(255,255,255,.75);cursor:pointer;white-space:nowrap}
+.regions button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.regions button[aria-pressed=true]{background:#fff;color:#000}
+.count{position:absolute;right:max(24px,calc((100vw - 1320px)/2 + 24px));bottom:30px;font-size:13px;color:var(--faint);z-index:3}
+.count b{color:#fff;font-weight:500;font-size:15px}
+.hint{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--faint);z-index:2;white-space:nowrap}
+.tip{position:absolute;pointer-events:none;padding:7px 12px;border-radius:99px;font-size:13px;white-space:nowrap;display:none;z-index:6;color:#fff}
+.legend{position:absolute;right:max(24px,calc((100vw - 1320px)/2 + 24px));bottom:64px;border-radius:16px;padding:10px 14px;font-size:12px;color:var(--faint);display:none;z-index:3}
+.legend .ramp{height:6px;width:150px;border-radius:4px;margin:6px 0 4px;background:linear-gradient(90deg,#2a1a10,#ff7a2f)}
+.legend div{display:flex;justify-content:space-between}
+.drawer{position:absolute;top:96px;right:max(24px,calc((100vw - 1320px)/2 + 24px));bottom:24px;width:380px;border-radius:26px;overflow-y:auto;padding:24px 24px 26px;transform:translateX(calc(100% + 40px));opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;z-index:5;background:rgba(10,10,11,.82)}
+.drawer.open{transform:none;opacity:1}
+.drawer .x{position:absolute;top:14px;right:14px;width:40px;height:40px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);border-radius:99px;cursor:pointer;color:#fff;font-size:15px}
+.kick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--faint);padding-right:48px}
+.kick i{width:9px;height:9px;border-radius:50%}
+.drawer h3{font-size:30px;line-height:1.1;margin:10px 0 6px;padding-right:30px}
+.drawer .loc{color:var(--muted);margin:0 0 18px;font-size:15px}
+.linkbtn{background:none;border:0;padding:0;color:var(--flame-soft);cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.specs div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:11px 13px}
+.specs dt{font-size:12px;color:var(--faint)}.specs dd{margin:3px 0 0;font-size:16px}
+.specs dd.na{color:rgba(255,255,255,.4);font-size:14px}
+.dnote{font-size:14px;color:rgba(255,255,255,.8);background:rgba(255,122,47,.08);border:1px solid rgba(255,122,47,.25);border-radius:16px;padding:12px 14px;margin:0 0 16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.acts .btn{min-height:42px;font-size:14px}
+.drawer h4{font:500 13px var(--body);color:var(--faint);margin:0 0 6px}
+.mini{list-style:none;margin:0;padding:0}
+.mini button{width:100%;display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;cursor:pointer;font:inherit;font-size:14px;color:#fff}
+.mini button:hover span{color:var(--flame-soft)}
+.mini i{width:8px;height:8px;border-radius:50%}
+.mini em{font-style:normal;color:var(--faint);font-size:13px}
+.fbtn{display:none}
+@media (max-width:1100px){.lhs{width:300px}.drawer{width:340px}}
+@media (max-width:900px){
+  .stage{height:auto;max-height:none;min-height:0;overflow:visible;display:flex;flex-direction:column}
+  .lhs{position:static;width:auto;padding:96px 20px 0;display:contents}
+  .ttl{order:1;padding:100px 20px 8px}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .gwrap{order:2;position:relative;height:72vh;min-height:380px}
+  .rtools{position:static;order:3;justify-content:center;flex-wrap:wrap;padding:12px 16px 0}
+  .rtools .zoom{display:none}
+  .regions{position:static;order:4;transform:none;margin:12px auto 0}
+  .hint{position:static;order:5;transform:none;text-align:center;padding:10px 20px 0;white-space:normal}
+  .count{position:static;order:6;text-align:center;padding:6px 0 0}
+  .fbtn{display:flex;order:7;margin:16px 20px 0;justify-content:center}
+  .filters{order:8;margin:12px 16px 0;display:none;flex:none}
+  .filters.open{display:block}
+  .legend{right:12px;bottom:12px}
+  .drawer{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;height:78vh;border-radius:26px 26px 0 0;transform:translateY(105%)}
+  .drawer.open{transform:none}
+}
+@media (min-width:901px){.gwrap{position:absolute;inset:0}}
+/* sections below the globe */
+.rpills{display:flex;flex-wrap:wrap;gap:8px;margin:36px 0 20px}
+.rpills button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:#fff;font:inherit;font-size:15px;cursor:pointer}
+.rpills button i{width:10px;height:10px;border-radius:50%}
+.rpills button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.rcard{padding:44px 48px}
+@media (max-width:640px){.rcard{padding:28px 22px}}
+.rcard h3{font-size:clamp(28px,3vw,40px);margin-bottom:14px;display:flex;align-items:center;gap:14px}
+.rcard h3 i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 18px currentColor}
+.rcard .def{color:var(--muted);max-width:72ch;font-size:17px;margin-bottom:26px}
+.rcard h4{font:500 13px var(--body);color:var(--faint);margin:0 0 10px}
+.lim{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
+.lim span{font-size:14px;border:1px solid rgba(255,178,127,.3);background:rgba(255,122,47,.07);color:#ffd2b0;border-radius:99px;padding:6px 14px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:0 28px;font-size:14px}
+.cgrid div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:9px 0}
+.cgrid em{font-style:normal;color:var(--faint);text-align:right}
+.hbars{display:grid;gap:4px;margin-top:40px}
+.hbar{display:grid;grid-template-columns:200px minmax(0,1fr) 170px;align-items:center;gap:16px;font-size:15px;padding:10px 12px;border-radius:14px;background:none;border:0;text-align:left;cursor:pointer;width:100%;color:#fff;font-family:inherit}
+.hbar:hover{background:rgba(255,255,255,.04)}
+.hbar s{display:block;height:8px;border-radius:99px;background:linear-gradient(90deg,#c8632a,#ffb072);text-decoration:none}
+.hbar em{font-style:normal;color:var(--faint);text-align:right;font-size:14px}
+.hbar.static{cursor:default}
+@media (max-width:700px){.hbar{grid-template-columns:110px minmax(0,1fr) 90px;font-size:13px;gap:10px}}
+.tablebox{margin-top:36px;padding:8px 8px 0}
+.ltools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;font-size:14px;color:var(--faint)}
+.scroll{max-height:640px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:#0b0b0c;text-align:left;font-weight:500;color:var(--faint);padding:10px 16px;border-bottom:1px solid var(--line);z-index:1}
+th button{background:none;border:0;padding:4px 0;color:inherit;cursor:pointer;font:inherit}
+td{padding:12px 16px;border-bottom:1px solid var(--line)}
+tbody tr{cursor:pointer}tbody tr:hover{background:rgba(255,255,255,.04)}
+td i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){table{font-size:13px}.hs{display:none}td,th{padding:10px}}
+.srcs{columns:2 360px;column-gap:48px;margin:36px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+.srcs li{margin-bottom:8px;break-inside:avoid}
+.srcs a{color:rgba(255,255,255,.85)}
+.caveat{color:var(--faint);font-size:14px;max-width:80ch;margin-top:28px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="13" r="7" fill="#fff" fill-opacity=".9"/><circle cx="17" cy="13" r="7" fill="none" stroke="#ff7a2f" stroke-width="2"/></svg>CBworks</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav class="nav" id="nav" aria-label="Main"><a href="index.html#tools">Tools</a><a href="plants.html" aria-current="page">Plants map</a><a href="pidgraph.html">P&amp;ID Graph</a><a href="productiongpt.html">ProductionGPT</a><a href="about.html">About</a></nav>
+  <a class="btn btn-primary" href="tools/health-check.html">Check your plant</a>
+</div></header>
+
+<main id="main" class="flush">
+<section class="stage" id="stage" aria-label="Globe of carbon black plants">
+  <div class="gwrap" id="gwrap">
+    <canvas id="globe" role="img" aria-label="Globe of carbon black plants. Use the list further down the page to open any plant with the keyboard."></canvas>
+    <div class="tip glass" id="tip"></div>
+    <div class="legend glass" id="legend"><span>Plants per country</span><div class="ramp"></div><div><span>1</span><span id="lmax"></span></div></div>
+  </div>
+  <div class="lhs">
+    <div class="ttl">
+      <p class="eyebrow">Open map</p>
+      <h1>Carbon Black Plants</h1>
+      <p>Where the world's carbon black is made, by whom and by which route.</p>
+      <div class="stats"><div><b id="sPlants">–</b><span>Plants</span></div><div><b id="sCountries">–</b><span>Countries</span></div><div><b id="sProducers">–</b><span>Producers</span></div><div><b id="sCap">–</b><span>kt/yr published</span></div></div>
+    </div>
+    <button class="btn btn-ghost plain fbtn" id="fbtn" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
+    <div class="filters glass" id="filters">
+      <div class="grp"><h2>Production routes</h2><div id="routes"></div></div>
+      <div class="grp"><h2>Producer</h2><div class="chips" id="producers"></div></div>
+      <div class="grp"><h2>Grades made</h2><div class="chips" id="grades"></div></div>
+      <div class="grp"><h2>Only show</h2>
+        <label class="check"><input type="checkbox" id="fCap">Plants with published capacity</label>
+        <label class="check"><input type="checkbox" id="fIscc">ISCC PLUS certified plants</label></div>
+      <div class="grp"><h2>Search</h2><input class="search" id="q" type="search" placeholder="City, country or company" aria-label="Search plants" autocomplete="off"></div>
+      <button class="reset" id="reset" type="button">Clear all filters</button>
+    </div>
+  </div>
+  <div class="rtools">
+    <div class="seg glass"><span>Dots</span><button type="button" data-size="u" aria-pressed="true">Same size</button><button type="button" data-size="c" aria-pressed="false">By capacity</button></div>
+    <div class="seg glass"><span>Countries</span><button type="button" data-shade="0" aria-pressed="true">Plain</button><button type="button" data-shade="1" aria-pressed="false">Plant count</button></div>
+    <div class="zoom"><button class="glass" type="button" id="zin" aria-label="Zoom in">+</button><button class="glass" type="button" id="zout" aria-label="Zoom out">−</button></div>
+  </div>
+  <div class="regions glass" id="regions" aria-label="Turn the globe to a region"></div>
+  <p class="hint" id="hint">Drag to spin the globe, scroll to zoom, click a plant to open it.</p>
+  <p class="count"><b id="vCount">–</b> <span id="vLabel">plants shown</span></p>
+  <aside class="drawer glass" id="drawer" aria-live="polite"></aside>
+</section>
+
+<section class="sec" id="routes-sec"><div class="wrap">
+  <p class="eyebrow">Production routes</p>
+  <h2>Six ways to make carbon black</h2>
+  <p class="lead">Almost all of it comes from the oil furnace. The other routes fill niches, or try to make carbon black with less CO₂.</p>
+  <div class="rpills" id="rpills"></div>
+  <div class="panel-x rcard" id="rcard"></div>
+</div></section>
+
+<section class="sec" id="producers-sec" style="padding-top:0"><div class="wrap">
+  <p class="eyebrow">Producers</p>
+  <h2>Who runs the most plants</h2>
+  <p class="lead" id="prodLead">Plants per producer on this map. Click a producer to see its profile on the globe.</p>
+  <div class="hbars" id="hbars"></div>
+</div></section>
+
+<section class="sec" id="list-sec" style="padding-top:0"><div class="wrap">
+  <p class="eyebrow">All plants</p>
+  <h2>Every plant on the map</h2>
+  <p class="lead">Sort by any column, or click a plant to fly to it on the globe. The list follows the filters above.</p>
+  <div class="panel-x tablebox">
+    <div class="ltools"><span id="lcount"></span><button class="btn btn-ghost plain" type="button" id="csv" style="min-height:38px;font-size:14px">Copy as CSV</button></div>
+    <div class="scroll" id="tbl"></div>
+  </div>
+</div></section>
+
+<section class="sec" id="sources-sec" style="padding-top:0"><div class="wrap">
+  <p class="eyebrow">Sources</p>
+  <h2>Where the data comes from</h2>
+  <p class="lead">Plant cities and specs come from company filings, reports and press releases, December 2026. Locations are plotted at city level, not at the plant gate.</p>
+  <ol class="srcs" id="srcs"></ol>
+  <p class="caveat">"Not published" means the company hasn't made that figure public. The map isn't exhaustive: China alone has well over a hundred smaller producers.</p>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap"><span>CBworks, practical tools for carbon black production</span><nav aria-label="Footer"><a href="index.html#tools">Tools</a><a href="plants.html">Plants map</a><a href="about.html">About</a><a href="mailto:zaiffaiz044@gmail.com">Contact</a></nav></div></footer>
+
+<script src="assets/site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="assets/plants-data.js"></script>
+<script>
+{
+const P=window.PLANTS,PW=window.PATHWAYS,SP=window.SPECS,CO=window.COMPANIES;
+const byId=Object.fromEntries(PW.map(p=>[p.id,p]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const parent=c=>c.replace(/\s*\(.*\)$/,'').replace(/ India$/,'');
+P.forEach((p,i)=>{p.id=i;p.grp=parent(p.c);const s=SP[p.c+'|'+p.city]||{};
+  Object.assign(p,{cap:s.cap,lines:s.lines,since:s.since,iscc:!!s.iscc,pweb:s.web});if(s.note)p.note=s.note;
+  p.capN=typeof p.cap==='number'?p.cap:parseFloat(p.cap)});
+const BIG=['Cabot','Birla Carbon','Orion','Tokai Carbon','PCBL','Continental Carbon'];
+const GR={r:'Rubber',s:'Specialty',c:'Conductive'};
+const REG=[['World',15,18,1],['Americas',-78,18,1.55],['Europe',10,49,3.3],['Africa & Mideast',30,14,1.8],['Asia',108,28,1.75],['India',79,21,3.6]];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st={paths:new Set(PW.map(p=>p.id)),prods:new Set(),grades:new Set(),q:'',sel:'furnace',pick:null,co:null,size:'u',shade:false,fcap:false,fiscc:false,sort:['c',1],reg:0};
+try{const s=JSON.parse(localStorage.getItem('cbw-plants')||'null');if(s){st.size=s.size||'u';st.shade=!!s.shade}}catch(e){}
+const save=()=>{try{localStorage.setItem('cbw-plants',JSON.stringify({size:st.size,shade:st.shade}))}catch(e){}};
+const fmt=d3.format(',');
+const prodOf=p=>BIG.includes(p.grp)?p.grp:'Others';
+const visible=()=>P.filter(p=>st.paths.has(p.p)&&(!st.prods.size||st.prods.has(prodOf(p)))&&(!st.grades.size||[...p.g].some(g=>st.grades.has(g)))
+  &&(!st.fcap||!isNaN(p.capN))&&(!st.fiscc||p.iscc)&&(!st.q||(p.c+' '+p.city+' '+p.co).toLowerCase().includes(st.q)));
+$('sPlants').textContent=P.length;$('sCountries').textContent=new Set(P.map(p=>p.co)).size;$('sProducers').textContent=new Set(P.map(p=>p.grp)).size;
+
+/* ---------- controls ---------- */
+function controls(){
+  $('routes').innerHTML=PW.map(w=>{const n=P.filter(p=>p.p===w.id).length,on=st.paths.has(w.id);
+    return `<div class="route${st.sel===w.id?' sel':''}${on?'':' off'}" data-rsel="${w.id}" role="button" tabindex="0" aria-label="Read about ${esc(w.name)}"><span class="d" style="background:${w.color};color:${w.color}"></span><span>${esc(w.name)}<small>${n} plant${n>1?'s':''}</small></span><button class="sw" type="button" data-sw="${w.id}" aria-pressed="${on}" aria-label="Show ${esc(w.name)} plants"></button></div>`}).join('');
+  $('producers').innerHTML=[...BIG,'Others'].map(b=>`<button class="chip" type="button" data-b="${esc(b)}" aria-pressed="${st.prods.has(b)}">${esc(b)}</button>`).join('');
+  $('grades').innerHTML=Object.entries(GR).map(([k,v])=>`<button class="chip" type="button" data-g="${k}" aria-pressed="${st.grades.has(k)}">${v}</button>`).join('');
+  $('regions').innerHTML=REG.map(([n],i)=>`<button type="button" data-r="${i}" aria-pressed="${st.reg===i}">${n}</button>`).join('');
+  document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size===st.size));
+  document.querySelectorAll('[data-shade]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.shade==='1')===st.shade));
+  $('rpills').innerHTML=PW.map(w=>`<button type="button" data-rsel="${w.id}" aria-pressed="${st.sel===w.id}"><i style="background:${w.color}"></i>${esc(w.name)}</button>`).join('');
+}
+
+/* ---------- globe ---------- */
+const cv=$('globe'),ctx=cv.getContext('2d'),wrap=$('gwrap');
+let W=0,H=0,DPR=1,lo=null,hi=null,borders=null,countries=null;
+const view={lon:15,lat:18,z:1,cx:0};
+const proj=d3.geoOrthographic().clipAngle(90).precision(.4);
+const path=d3.geoPath(proj,ctx);
+const grat=d3.geoGraticule10();
+let dirty=true,spinning=!reduce,anim=null,dragging=false,lastMove=0,pulse=0;
+const wide=()=>innerWidth>900;
+function base(){return Math.min(W*(wide()?.3:.44),H*(wide()?.37:.42))}
+function cxTarget(){if(!wide())return W/2;const open=$('drawer').classList.contains('open');return open?W*.5-160:W*.6}
+function setProj(){proj.rotate([-view.lon,-view.lat]).scale(base()*view.z).translate([view.cx||W/2,H/2+(wide()?20:0)])}
+function resize(){const r=wrap.getBoundingClientRect();W=r.width;H=r.height;if(!W||!H)return;DPR=Math.min(2,devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;
+  if(!anim)view.cx=cxTarget();dirty=true}
+new ResizeObserver(resize).observe(wrap);
+const glowCache={};
+function glow(color){if(glowCache[color])return glowCache[color];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,color);gr.addColorStop(.25,color+'aa');gr.addColorStop(1,color+'00');g.fillStyle=gr;g.fillRect(0,0,64,64);return glowCache[color]=c}
+const capMax=d3.max(P,p=>isNaN(p.capN)?0:p.capN)||1;
+function rad(d){const b=st.size==='c'?(isNaN(d.capN)?2.6:3.4+11*Math.sqrt(d.capN/capMax)):3.6;return b*Math.min(1.9,Math.pow(view.z,.22))}
+let shown=[],cnt=new Map(),cmax=1;
+function front(d){const c=[view.lon,view.lat];return d3.geoDistance([d.lon,d.lat],c)<Math.PI/2-.03}
+function render(){
+  if(!W)return;setProj();
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  const [tx,ty]=proj.translate(),R=proj.scale();
+  // atmosphere
+  const at=ctx.createRadialGradient(tx,ty,R*.92,tx,ty,R*1.32);at.addColorStop(0,'rgba(255,122,47,.20)');at.addColorStop(.35,'rgba(255,122,47,.06)');at.addColorStop(1,'rgba(255,122,47,0)');
+  ctx.fillStyle=at;ctx.beginPath();ctx.arc(tx,ty,R*1.32,0,7);ctx.fill();
+  // ocean sphere
+  const sea=ctx.createRadialGradient(tx-R*.35,ty-R*.4,R*.1,tx,ty,R);sea.addColorStop(0,'#0f0d0b');sea.addColorStop(.55,'#060505');sea.addColorStop(1,'#020202');
+  ctx.fillStyle=sea;ctx.beginPath();path({type:'Sphere'});ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.045)';ctx.lineWidth=.6;ctx.beginPath();path(grat);ctx.stroke();
+  // land
+  const fine=hi&&!dragging&&!anim&&view.z>1.5;const land=fine?hi:lo;
+  if(land){
+    if(st.shade){const col=d3.scaleSequential([0,cmax],d3.interpolateRgb('#2a1a10','#ff7a2f'));
+      for(const f of land){const n=cnt.get(cname(f.properties.name));ctx.fillStyle=n?col(n):'#38332d';ctx.beginPath();path(f);ctx.fill()}
+      $('legend').style.display='block';$('lmax').textContent=cmax}
+    else{ctx.fillStyle='#38332d';ctx.beginPath();for(const f of land)path(f);ctx.fill();$('legend').style.display='none'}
+    ctx.strokeStyle='rgba(255,236,220,.22)';ctx.lineWidth=.55;ctx.beginPath();for(const f of land)path(f);ctx.stroke();
+  }
+  // rim light
+  const rim=ctx.createRadialGradient(tx+R*.25,ty+R*.3,R*.7,tx,ty,R*1.01);rim.addColorStop(0,'rgba(0,0,0,0)');rim.addColorStop(1,'rgba(0,0,0,.4)');
+  ctx.fillStyle=rim;ctx.beginPath();path({type:'Sphere'});ctx.fill();
+  ctx.strokeStyle='rgba(255,178,127,.25)';ctx.lineWidth=1;ctx.beginPath();path({type:'Sphere'});ctx.stroke();
+  // plants
+  ctx.globalCompositeOperation='lighter';
+  const pts=[];
+  for(const d of shown){if(!front(d))continue;const xy=proj([d.lon,d.lat]);if(!xy)continue;const r=rad(d),dim=st.co&&d.grp!==st.co;
+    pts.push([d,xy,r,dim]);const s=r*5.5;ctx.globalAlpha=dim?.08:.75;ctx.drawImage(glow(byId[d.p].color),xy[0]-s/2,xy[1]-s/2,s,s)}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  for(const [d,xy,r,dim] of pts){ctx.globalAlpha=dim?.18:1;ctx.fillStyle=byId[d.p].color;ctx.beginPath();ctx.arc(xy[0],xy[1],r,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=.8;ctx.stroke()}
+  ctx.globalAlpha=1;
+  const pk=st.pick!=null&&P[st.pick];
+  if(pk&&front(pk)){const xy=proj([pk.lon,pk.lat]),r=rad(pk);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(xy[0],xy[1],r+4,0,7);ctx.stroke();
+    if(!reduce){const t=(pulse%1.6)/1.6;ctx.strokeStyle=`rgba(255,255,255,${(1-t)*.6})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(xy[0],xy[1],r+4+t*22,0,7);ctx.stroke()}}
+  screenPts=pts;
+}
+let screenPts=[];
+const cname=n=>n==='United States of America'?'United States':n;
+function update(){
+  const v=visible();shown=[...v].sort((a,b)=>(isNaN(b.capN)?0:b.capN)-(isNaN(a.capN)?0:a.capN)).reverse();
+  $('vCount').textContent=v.length;$('vLabel').textContent=v.length===P.length?'plants shown':`of ${P.length} plants match`;
+  const capSum=d3.sum(v,p=>isNaN(p.capN)?0:p.capN);$('sCap').textContent=capSum?fmt(Math.round(capSum)):'–';
+  cnt=d3.rollup(v,a=>a.length,p=>p.co);cmax=d3.max(cnt.values())||1;
+  dirty=true;producers();table();
+}
+let last=0;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+  if(document.hidden)return;
+  if(anim){anim.t=Math.min(1,anim.t+dt/anim.dur);const k=anim.t<.5?4*anim.t**3:1-(-2*anim.t+2)**3/2;const r=anim.i(k);view.lon=r[0];view.lat=r[1];view.z=r[2];view.cx=r[3];if(anim.t>=1)anim=null;dirty=true}
+  else if(spinning&&!dragging){view.lon+=dt*4;dirty=true}
+  if(st.pick!=null&&!reduce){pulse+=dt;dirty=true}
+  if(dirty){render();dirty=false}
+}
+function fly(lon,lat,z){spinning=false;
+  const from=[view.lon,view.lat,view.z,view.cx];let tl=lon;while(tl-from[0]>180)tl-=360;while(tl-from[0]<-180)tl+=360;
+  const to=[tl,lat,z,cxTarget()];
+  if(reduce){[view.lon,view.lat,view.z,view.cx]=to;dirty=true;return}
+  const dist=d3.geoDistance([from[0],from[1]],[tl,lat]);anim={t:0,dur:.7+dist*.35,i:d3.interpolate(from,to)}}
+
+/* ---------- pointer: drag, zoom, pick ---------- */
+const ptrs=new Map();let downAt=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);downAt=[e.clientX,e.clientY,view.lon,view.lat];
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch=[Math.hypot(a[0]-b[0],a[1]-b[1]),view.z]}spinning=false;anim=null});
+cv.addEventListener('pointermove',e=>{
+  if(ptrs.has(e.pointerId)){ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()];view.z=Math.max(.8,Math.min(40,pinch[1]*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch[0]));dirty=true;return}
+    const dx=e.clientX-downAt[0],dy=e.clientY-downAt[1];
+    if(!dragging&&Math.hypot(dx,dy)>5){dragging=true;cv.classList.add('drag');hideTip()}
+    if(dragging){const s=.28/view.z*(500/base());view.lon=downAt[2]-dx*s;view.lat=Math.max(-70,Math.min(80,downAt[3]+dy*s));dirty=true}
+    return}
+  if(e.pointerType==='mouse')hover(e)});
+const endPtr=e=>{const was=dragging;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+  if(ptrs.size===0){if(!was&&downAt&&e.type==='pointerup'){const hit=pick(e);if(hit)openPlant(hit.id,true);else if($('drawer').classList.contains('open'))closeDrawer()}
+    dragging=false;cv.classList.remove('drag');dirty=true}};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);cv.addEventListener('pointerleave',hideTip);
+cv.addEventListener('wheel',e=>{e.preventDefault();spinning=false;anim=null;view.z=Math.max(.8,Math.min(40,view.z*Math.exp(-e.deltaY*.0015)));dirty=true},{passive:false});
+function pick(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;
+  for(const [d,xy,rr,dim] of screenPts){if(dim)continue;const dd=Math.hypot(xy[0]-x,xy[1]-y);if(dd<Math.max(10,rr+6)&&dd<bd){bd=dd;best=d}}return best}
+function hover(e){const d=pick(e),t=$('tip');cv.classList.toggle('hot',!!d);if(!d){hideTip();return}
+  t.textContent=`${d.c} · ${d.city}${d.cap?' · '+d.cap+' kt/yr':''}`;t.style.display='block';
+  const r=wrap.getBoundingClientRect();t.style.left=Math.max(6,Math.min(e.clientX-r.left+14,r.width-t.offsetWidth-6))+'px';t.style.top=(e.clientY-r.top-44)+'px'}
+function hideTip(){$('tip').style.display='none'}
+$('zin').onclick=()=>{spinning=false;fly(view.lon,view.lat,Math.min(40,view.z*1.8))};
+$('zout').onclick=()=>{fly(view.lon,view.lat,Math.max(.8,view.z/1.8))};
+
+/* ---------- drawer ---------- */
+const spec=(l,v)=>`<div><dt>${l}</dt><dd${v==null||v===''?' class="na">Not published':'>'+esc(v)}</dd></div>`;
+const gmap=d=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.c.replace(/\(.*\)/,'')+' carbon black '+d.city+' '+d.co);
+const km=(a,b)=>d3.geoDistance([a.lon,a.lat],[b.lon,b.lat])*6371;
+function openDrawer(html){const dr=$('drawer');dr.innerHTML=`<button class="x" type="button" aria-label="Close details">✕</button>`+html;dr.classList.add('open');dr.scrollTop=0}
+function openPlant(id,flyTo){const d=P[id];st.pick=id;st.co=null;const w=byId[d.p],c=CO[d.grp]||{},web=d.pweb||c.web;
+  const near=P.filter(p=>p.id!==id).map(p=>[p,km(d,p)]).sort((a,b)=>a[1]-b[1]).slice(0,5);
+  openDrawer(`<div class="kick"><i style="background:${w.color}"></i>${esc(w.name)}</div>
+    <h3>${esc(d.city)}</h3><p class="loc"><button class="linkbtn" type="button" data-co="${esc(d.grp)}">${esc(d.c)}</button> · ${esc(d.co)}</p>
+    <dl class="specs">${spec('Capacity, kt/yr',d.cap)}${spec('Production lines',d.lines)}${spec('Operating since',d.since)}${spec('Grades',[...d.g].map(x=>GR[x]).join(', '))}${spec('ISCC PLUS',d.iscc?'Certified':null)}${spec('Company HQ',c.hq)}</dl>
+    ${d.note?`<p class="dnote">${esc(d.note)}</p>`:''}
+    <div class="acts">${web?`<a class="btn btn-primary" href="${esc(web)}" target="_blank" rel="noopener">${d.pweb?'Plant website':'Company website'}</a>`:''}<a class="btn btn-ghost plain" href="${gmap(d)}" target="_blank" rel="noopener">Google Maps</a><button class="btn btn-ghost plain" type="button" data-copy="${id}">Copy link</button></div>
+    <h4>Nearest plants</h4><ul class="mini">${near.map(([p,dist])=>`<li><button type="button" data-pid="${p.id}"><i style="background:${byId[p.p].color}"></i><span>${esc(p.c)} · ${esc(p.city)}</span><em>${fmt(Math.round(dist))} km</em></button></li>`).join('')}</ul>`);
+  try{history.replaceState(null,'','#p-'+id)}catch(e){}
+  if(flyTo)fly(d.lon,d.lat,Math.max(view.z,3.2));else{view.cx=cxTarget()}dirty=true;table()}
+function openCompany(name){const mine=P.filter(p=>p.grp===name),c=CO[name]||{};st.co=name;st.pick=null;
+  const caps=mine.filter(p=>!isNaN(p.capN)),cs=new Set(mine.map(p=>p.co)),routes=new Set(mine.map(p=>byId[p.p].name));
+  openDrawer(`<div class="kick">Producer profile</div><h3>${esc(name)}</h3><p class="loc">${esc(c.hq||'')}</p>
+    <dl class="specs">${spec('Plants on map',mine.length)}${spec('Countries',cs.size)}${spec('Group capacity',c.cap)}${spec('Routes',[...routes].join(', '))}</dl>
+    ${caps.length?`<p class="dnote">Published capacity for ${caps.length} of ${mine.length} plants: ${fmt(Math.round(d3.sum(caps,p=>p.capN)))} kt/yr.</p>`:''}
+    <div class="acts">${c.web?`<a class="btn btn-primary" href="${esc(c.web)}" target="_blank" rel="noopener">Company website</a>`:''}</div>
+    <h4>Plants</h4><ul class="mini">${mine.map(p=>`<li><button type="button" data-pid="${p.id}"><i style="background:${byId[p.p].color}"></i><span>${esc(p.city)}, ${esc(p.co)}</span><em>${p.cap?esc(p.cap)+' kt':''}</em></button></li>`).join('')}</ul>`);
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  const cen=d3.geoCentroid({type:'MultiPoint',coordinates:mine.map(p=>[p.lon,p.lat])}),spread=d3.max(mine,p=>d3.geoDistance([p.lon,p.lat],cen))||.2;
+  fly(cen[0],cen[1],Math.max(1,Math.min(5,1.1/Math.max(.15,spread))));
+  if(!wide())$('stage').scrollIntoView({behavior:reduce?'auto':'smooth'})}
+function closeDrawer(){$('drawer').classList.remove('open');st.pick=null;st.co=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  fly(view.lon,view.lat,view.z);table()}
+
+/* ---------- sections ---------- */
+function routeCard(){const w=byId[st.sel],mine=P.filter(p=>p.p===w.id),cnt2=d3.rollup(P,a=>a.length,p=>p.co),has=new Set(mine.map(p=>p.co));let lower;
+  if(w.id==='furnace'){const top=[...cnt2].sort((a,b)=>b[1]-a[1]).slice(0,10),mx=top[0][1];
+    lower=`<h4>Plants by country, all routes, top 10</h4><div class="hbars" style="margin-top:6px">${top.map(([c,n])=>`<div class="hbar static"><span>${esc(c)}</span><s style="width:${n/mx*100}%"></s><em>${n} plants</em></div>`).join('')}</div>`}
+  else{const miss=[...cnt2].filter(([c])=>!has.has(c)).sort((a,b)=>b[1]-a[1]).slice(0,12);
+    lower=`<h4>Where it runs today</h4><div class="cgrid" style="margin-bottom:28px">${mine.map(p=>`<div><button class="linkbtn" type="button" data-pid="${p.id}">${esc(p.city)}</button><em>${esc(p.c)}</em></div>`).join('')}</div>
+      <h4>Carbon black countries with no ${esc(w.short)} plant, top 12 by plant count</h4><div class="cgrid">${miss.map(([c,n])=>`<div><span>${esc(c)}</span><em>${n} other plant${n>1?'s':''}</em></div>`).join('')}</div>`}
+  $('rcard').innerHTML=`<h3><i style="background:${w.color};color:${w.color}"></i>${esc(w.name)}</h3><p class="def">${esc(w.def)}</p><h4>Limiting factors</h4><div class="lim">${w.limits.map(l=>`<span>${esc(l)}</span>`).join('')}</div>${lower}`}
+function producers(){const v=visible(),rows=d3.rollups(v,a=>[a.length,new Set(a.map(p=>p.co)).size],p=>p.grp).sort((a,b)=>b[1][0]-a[1][0]),mx=rows.length?rows[0][1][0]:1;
+  $('prodLead').textContent=`Plants per producer${v.length<P.length?', with your filters':''}. Click a producer to see its profile on the globe.`;
+  $('hbars').innerHTML=rows.map(([n,[c,cs]])=>`<button class="hbar" type="button" data-co="${esc(n)}"><span>${esc(n)}</span><s style="width:${c/mx*100}%"></s><em>${c} plant${c>1?'s':''} · ${cs} countr${cs>1?'ies':'y'}</em></button>`).join('')}
+function table(){const v=visible(),[key,dir]=st.sort,val={c:p=>p.c,city:p=>p.city,co:p=>p.co,r:p=>byId[p.p].name,cap:p=>isNaN(p.capN)?-1:p.capN,since:p=>p.since||0}[key];
+  const rows=[...v].sort((a,b)=>{const x=val(a),y=val(b);return(x>y?1:x<y?-1:0)*dir});
+  const th=(k2,t,cls='')=>`<th class="${cls}" aria-sort="${key===k2?(dir>0?'ascending':'descending'):'none'}"><button type="button" data-sort="${k2}">${t}${key===k2?(dir>0?' ↑':' ↓'):''}</button></th>`;
+  $('lcount').textContent=`${rows.length} plants`;
+  $('tbl').innerHTML=`<table><thead><tr>${th('c','Company')}${th('city','Plant')}${th('co','Country','hs')}${th('r','Route','hs')}${th('cap','kt/yr','n')}${th('since','Since','hs')}</tr></thead>
+    <tbody>${rows.map(p=>`<tr data-pid="${p.id}" tabindex="0"${p.id===st.pick?' style="background:rgba(255,255,255,.06)"':''}><td>${esc(p.c)}</td><td>${esc(p.city)}</td><td class="hs">${esc(p.co)}</td><td class="hs"><i style="background:${byId[p.p].color}"></i>${esc(byId[p.p].name)}</td><td class="n">${esc(p.cap??'')}</td><td class="hs">${esc(p.since??'')}</td></tr>`).join('')}</tbody></table>`}
+const csv=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  return['Company,Plant,Country,Route,Capacity kt/yr,Lines,Since,ISCC PLUS,Latitude,Longitude',...visible().map(p=>[p.c,p.city,p.co,byId[p.p].name,p.cap,p.lines,p.since,p.iscc?'Yes':'',p.lat,p.lon].map(q).join(','))].join('\n')};
+$('srcs').innerHTML=window.SOURCES.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('');
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target,at=s=>t.closest(s);let x;
+  if((x=at('[data-sw]'))){e.stopPropagation();const id=x.dataset.sw;if(st.paths.has(id)&&st.paths.size>1)st.paths.delete(id);else st.paths.add(id);controls();update();return}
+  if((x=at('[data-rsel]'))){st.sel=x.dataset.rsel;st.paths.add(st.sel);controls();routeCard();update();return}
+  if((x=at('[data-b]'))){const v=x.dataset.b;st.prods.has(v)?st.prods.delete(v):st.prods.add(v);controls();update();return}
+  if((x=at('[data-g]'))){const v=x.dataset.g;st.grades.has(v)?st.grades.delete(v):st.grades.add(v);controls();update();return}
+  if((x=at('[data-size]'))){st.size=x.dataset.size;save();controls();dirty=true;return}
+  if((x=at('[data-shade]'))){st.shade=x.dataset.shade==='1';save();controls();dirty=true;return}
+  if((x=at('[data-r]'))){st.reg=+x.dataset.r;const r=REG[st.reg];controls();fly(r[1],r[2],r[3]);return}
+  if((x=at('[data-pid]'))){openPlant(+x.dataset.pid,true);if(at('#tbl')||at('#rcard'))$('stage').scrollIntoView({behavior:reduce?'auto':'smooth'});return}
+  if((x=at('[data-co]'))){openCompany(x.dataset.co);if(at('#hbars')&&wide())$('stage').scrollIntoView({behavior:reduce?'auto':'smooth'});return}
+  if((x=at('[data-sort]'))){const s=x.dataset.sort;st.sort=[s,st.sort[0]===s?-st.sort[1]:(s==='cap'||s==='since'?-1:1)];table();return}
+  if((x=at('[data-copy]'))){const u=location.href.split('#')[0]+'#p-'+x.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>x.textContent='Link copied',()=>x.textContent='Copy blocked');return}
+  if(t.id==='csv'){(navigator.clipboard?navigator.clipboard.writeText(csv()):Promise.reject()).then(()=>t.textContent='Copied',()=>t.textContent='Copy blocked');return}
+  if(at('.drawer .x')){closeDrawer();return}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('drawer').classList.contains('open'))closeDrawer();
+  if((e.key==='Enter'||e.key===' ')&&(e.target.matches('.route')||e.target.matches('tr[data-pid]'))){e.preventDefault();e.target.click()}});
+$('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();update()});
+$('fCap').addEventListener('change',e=>{st.fcap=e.target.checked;update()});
+$('fIscc').addEventListener('change',e=>{st.fiscc=e.target.checked;update()});
+$('reset').onclick=()=>{st.paths=new Set(PW.map(p=>p.id));st.prods.clear();st.grades.clear();st.q='';st.fcap=st.fiscc=false;$('q').value='';$('fCap').checked=$('fIscc').checked=false;controls();update()};
+$('fbtn').onclick=()=>{const o=$('filters').classList.toggle('open');$('fbtn').setAttribute('aria-expanded',o);$('fbtn').textContent=o?'Hide filters':'Filters'};
+if(matchMedia('(pointer: coarse)').matches)$('hint').textContent='Drag to spin, pinch to zoom, tap a plant to open it.';
+
+controls();routeCard();update();requestAnimationFrame(loop);
+const feats=topo=>topojson.feature(topo,topo.objects.countries).features.filter(f=>f.properties.name!=='Antarctica');
+fetch('assets/countries-110m.json').then(r=>r.json()).then(t=>{lo=feats(t);dirty=true;
+  const m=/^#p-(\d+)$/.exec(location.hash);if(m&&P[+m[1]])openPlant(+m[1],true);
+  fetch('assets/countries-50m.json').then(r=>r.json()).then(t2=>{hi=feats(t2);dirty=true}).catch(()=>{})});
+addEventListener('hashchange',()=>{const h=/^#p-(\d+)$/.exec(location.hash);if(h&&P[+h[1]]&&st.pick!==+h[1])openPlant(+h[1],true)});
+}
+</script>
+</body>
+</html>
